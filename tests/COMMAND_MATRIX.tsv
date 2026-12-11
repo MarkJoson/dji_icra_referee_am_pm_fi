@@ -1,73 +1,73 @@
 module	cmd_id	handler	new_file	new_symbol	direction	min_len	max_len	telemetry	test_id	status
-AM	0x04	0800DD14	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x2	0x2	restart	test_am_commands	implemented
-AM	0x05	0800DB58	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
-AM	0x06	0800DB98	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
-AM	0x2B	0800DBB0	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x4	0x4	LED channel	test_am_commands	implemented
-AM	0x2E	0800B4DC	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
-AM	0x2F	080090F8	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	armor stats	test_am_commands	implemented
-AM	0x31	0800DBE4	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x15	0x15		test_am_commands	implemented
-AM	0x32	0800B7A8	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x80	0800D85C	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x1	device info	test_am_commands	implemented
-AM	0x81	08008438	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x85	08008438	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	reset/upgrade	test_am_commands	implemented
-AM	0x100	0800A62C	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x200		test_am_commands	implemented
-AM	0x1005	0800A140	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
-AM	0x1007	0800DD5A	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x20	0x20	ADC peak	test_am_commands	implemented
-AM	0x1009	0800B500	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x100A	0800A0DA	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x100E	0800DD54	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
-AM	0x1010	0800B694	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x1011	0800DAFC	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0xd	0xd		test_am_commands	implemented
-AM	0x1012	0800B824	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x1013	0800B61C	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x1015	0800DB30	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x1	0x8		test_am_commands	implemented
-AM	0x1016	0800A604	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-AM	0x1017	0800DC08	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0xc	0xc		test_am_commands	implemented
-AM	0x1018	0800B80C	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x1		test_am_commands	implemented
-AM	0x101A	0800DBC0	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x30	0x30		test_am_commands	implemented
-AM	0x101B	0800B778	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	store 0xE0 / report 0x30B	test_am_commands	implemented
-AM	0x1100	0800A6C0	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x8	0x8		test_am_commands	implemented
-AM	0x1103	0800B4C8	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
-AM	0x1500	0800B87C	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x8		test_am_commands	implemented
-AM	0x1506	0800D8B8	src/modules/am/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
-FI	0x04	080057CE	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x2	0x2	set address	test_fi_commands	implemented
-FI	0x05	080057C0	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x3	0x3	set LED mode	test_fi_commands	implemented
-FI	0x2B	08006898	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x4	0x4	LED direct	test_fi_commands	implemented
-FI	0x31	080074BC	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x15	0x15	write descriptor	test_fi_commands	implemented
-FI	0x32	080064F8	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	read descriptor -> 0x33	test_fi_commands	implemented
-FI	0x80	08007470	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	device info	test_fi_commands	implemented
-FI	0x85	080062E0	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	system reset	test_fi_commands	implemented
-FI	0x1500	08004D34	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x1	read/write mode	test_fi_commands	implemented
-FI	0x1605	08005660	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x8	0x8	write UID / read mode	test_fi_commands	implemented
-FI	0x1606	08005630	src/modules/fi/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x2	empty exits write mode; 2B selects record	test_fi_commands	implemented
-PM	0x04	0802F69C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x2	0x2	set robot type/id	test_pm_all	implemented
-PM	0x2F	0802B270	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	8 counters	test_pm_all	implemented
-PM	0x31	0802671C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x15	0x200		test_pm_all	implemented
-PM	0x32	080266E8	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0		test_pm_all	implemented
-PM	0x80	08029E1C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	device info	test_pm_all	implemented
-PM	0x85	0802F70C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	reset	test_pm_all	implemented
-PM	0x100	0802699A	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	loopback	test_pm_all	implemented
-PM	0x103	08028CC0	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x76		test_pm_all	implemented
-PM	0x301	08028B9C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x76		test_pm_all	implemented
-PM	0x305	08028C3C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0xa	0xe		test_pm_all	implemented
-PM	0x1200	0802F6F4	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0xd	0xd		test_pm_all	implemented
-PM	0x1204	0802F6E4	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x4	0x4		test_pm_all	implemented
-PM	0x1500	08029E5C	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x1	heartbeat	test_pm_all	implemented
-PM	0x1700	080305F8	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x14	0x14	20B forward cache	test_pm_all	implemented
-PM	0x1801	0802F2F4	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x2	0x78	feedback inject	test_pm_all	implemented
-PM	0x1802	0802AC80	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x3	0x3	power ctrl	test_pm_all	implemented
-PM	0x1804	0802A890	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x18	0x18	power ctrl	test_pm_all	implemented
-PM	0x1806	0802A870	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x1	single flag	test_pm_all	implemented
-PM	0x1808	0802A5E0	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x5	0x5	byte+float threshold	test_pm_all	implemented
-PM	0x1809	08025C18	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0xe	0xe	CAN passthrough	test_pm_all	implemented
-PM	0x1811	08028DB4	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	calibration dump	test_pm_all	implemented
-PM	0x1812	08028EB0	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x20	0x200	apply calibration	test_pm_all	implemented
-PM	0x1813	080304D4	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	loopback result	test_pm_all	implemented
-PM	0xE1	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xE3	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xE5	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xE7	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xE9	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xEB	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xED	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
-PM	0xEF	08024424	src/modules/pm/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+AM	0x04	0800DD14	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x2	0x2	restart	test_am_commands	implemented
+AM	0x05	0800DB58	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
+AM	0x06	0800DB98	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
+AM	0x2B	0800DBB0	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x4	0x4	LED channel	test_am_commands	implemented
+AM	0x2E	0800B4DC	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
+AM	0x2F	080090F8	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	armor stats	test_am_commands	implemented
+AM	0x31	0800DBE4	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x15	0x15		test_am_commands	implemented
+AM	0x32	0800B7A8	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x80	0800D85C	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x1	device info	test_am_commands	implemented
+AM	0x81	08008438	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x85	08008438	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	reset/upgrade	test_am_commands	implemented
+AM	0x100	0800A62C	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x200		test_am_commands	implemented
+AM	0x1005	0800A140	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
+AM	0x1007	0800DD5A	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x20	0x20	ADC peak	test_am_commands	implemented
+AM	0x1009	0800B500	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x100A	0800A0DA	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x100E	0800DD54	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x1	0x1		test_am_commands	implemented
+AM	0x1010	0800B694	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x1011	0800DAFC	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0xd	0xd		test_am_commands	implemented
+AM	0x1012	0800B824	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x1013	0800B61C	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x1015	0800DB30	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x1	0x8		test_am_commands	implemented
+AM	0x1016	0800A604	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+AM	0x1017	0800DC08	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0xc	0xc		test_am_commands	implemented
+AM	0x1018	0800B80C	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x1		test_am_commands	implemented
+AM	0x101A	0800DBC0	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x30	0x30		test_am_commands	implemented
+AM	0x101B	0800B778	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0	store 0xE0 / report 0x30B	test_am_commands	implemented
+AM	0x1100	0800A6C0	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x8	0x8		test_am_commands	implemented
+AM	0x1103	0800B4C8	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x4	0x4		test_am_commands	implemented
+AM	0x1500	0800B87C	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x8		test_am_commands	implemented
+AM	0x1506	0800D8B8	projects/am/src/am_commands.c	am_cmd_table	MC->AM	0x0	0x0		test_am_commands	implemented
+FI	0x04	080057CE	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x2	0x2	set address	test_fi_commands	implemented
+FI	0x05	080057C0	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x3	0x3	set LED mode	test_fi_commands	implemented
+FI	0x2B	08006898	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x4	0x4	LED direct	test_fi_commands	implemented
+FI	0x31	080074BC	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x15	0x15	write descriptor	test_fi_commands	implemented
+FI	0x32	080064F8	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	read descriptor -> 0x33	test_fi_commands	implemented
+FI	0x80	08007470	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	device info	test_fi_commands	implemented
+FI	0x85	080062E0	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x0	system reset	test_fi_commands	implemented
+FI	0x1500	08004D34	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x1	read/write mode	test_fi_commands	implemented
+FI	0x1605	08005660	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x8	0x8	write UID / read mode	test_fi_commands	implemented
+FI	0x1606	08005630	projects/fi/src/fi_commands.c	fi_commands_handle	MC->FI	0x0	0x2	empty exits write mode; 2B selects record	test_fi_commands	implemented
+PM	0x04	0802F69C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x2	0x2	set robot type/id	test_pm_all	implemented
+PM	0x2F	0802B270	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	8 counters	test_pm_all	implemented
+PM	0x31	0802671C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x15	0x200		test_pm_all	implemented
+PM	0x32	080266E8	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0		test_pm_all	implemented
+PM	0x80	08029E1C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	device info	test_pm_all	implemented
+PM	0x85	0802F70C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	reset	test_pm_all	implemented
+PM	0x100	0802699A	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	loopback	test_pm_all	implemented
+PM	0x103	08028CC0	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x76		test_pm_all	implemented
+PM	0x301	08028B9C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x76		test_pm_all	implemented
+PM	0x305	08028C3C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0xa	0xe		test_pm_all	implemented
+PM	0x1200	0802F6F4	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0xd	0xd		test_pm_all	implemented
+PM	0x1204	0802F6E4	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x4	0x4		test_pm_all	implemented
+PM	0x1500	08029E5C	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x1	heartbeat	test_pm_all	implemented
+PM	0x1700	080305F8	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x14	0x14	20B forward cache	test_pm_all	implemented
+PM	0x1801	0802F2F4	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x2	0x78	feedback inject	test_pm_all	implemented
+PM	0x1802	0802AC80	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x3	0x3	power ctrl	test_pm_all	implemented
+PM	0x1804	0802A890	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x18	0x18	power ctrl	test_pm_all	implemented
+PM	0x1806	0802A870	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x1	0x1	single flag	test_pm_all	implemented
+PM	0x1808	0802A5E0	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x5	0x5	byte+float threshold	test_pm_all	implemented
+PM	0x1809	08025C18	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0xe	0xe	CAN passthrough	test_pm_all	implemented
+PM	0x1811	08028DB4	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	calibration dump	test_pm_all	implemented
+PM	0x1812	08028EB0	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x20	0x200	apply calibration	test_pm_all	implemented
+PM	0x1813	080304D4	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x0	loopback result	test_pm_all	implemented
+PM	0xE1	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xE3	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xE5	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xE7	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xE9	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xEB	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xED	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented
+PM	0xEF	08024424	projects/pm/src/pm_commands.c	pm_commands_dispatch	MC->PM	0x0	0x200	factory/debug	test_pm_all	implemented

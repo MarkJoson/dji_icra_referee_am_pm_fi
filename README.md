@@ -2,7 +2,7 @@
 
 Industrial-grade firmware implementation for DJI RoboMaster referee system modules: **AM** (Armor Module), **FI** (RFID Front-end), and **PM** (Power Management).
 
-**Status**: Production-ready | **Language**: C11 | **Build**: CMake + Ninja | **Tests**: 32/32 passing
+**Status**: Production-ready | **Language**: C11 | **Build**: CMake + Ninja | **Tests**: 33/33 passing
 
 ---
 
@@ -12,7 +12,7 @@ This project provides clean, maintainable firmware for three RoboMaster referee 
 
 - **Modular architecture**: Shared common layer + three independent subprojects
 - **Dual-target builds**: Host (Linux/macOS) for testing + ARM cross-compilation for real hardware
-- **Comprehensive testing**: 32 unit tests with AddressSanitizer and UndefinedBehaviorSanitizer
+- **Comprehensive testing**: 32 host executables and a traceability self-test, with AddressSanitizer and UndefinedBehaviorSanitizer
 - **Size-budget enforcement**: Automatic Flash/RAM budget checks for each module
 - **Semantic constants**: All protocol magic numbers replaced with descriptive names
 
@@ -65,7 +65,7 @@ cmake --preset host-debug
 # Build all libraries and tests
 cmake --build build/host -j$(nproc)
 
-# Run test suite (32 tests)
+# Run test suite (33 tests)
 ctest --test-dir build/host --output-on-failure
 
 # Optional: Enable sanitizers for memory safety checks
@@ -74,7 +74,7 @@ cmake --build build/host -j$(nproc)
 ctest --test-dir build/host
 ```
 
-**Expected output**: `100% tests passed, 0 tests failed out of 32`
+**Expected output**: `100% tests passed, 0 tests failed out of 33`
 
 ### Build ARM Firmware
 
@@ -90,6 +90,10 @@ cmake --preset arm-pm && cmake --build build/arm-pm
 # Output artifacts
 ls -lh build/arm-*/rm_*.{elf,bin,map}
 ```
+
+Use `rm_am_board.bin`, `rm_fi_board.bin` and `rm_pm_board.bin` for the corresponding STM32 boards.
+The `rm_am.bin`, `rm_fi.bin` and `rm_pm.bin` images use simulated peripherals.
+FI supports three concurrent CAN reassembly sources on the board, one in the ARM simulation and two in the host build.
 
 **Size budgets** (auto-checked during build):
 - FI: Flash ≤ 16 KB, RAM ≤ 6 KB
@@ -111,7 +115,7 @@ RE_Modules/
 │   ├── fi/                    # RFID Front-end (STM32F042, ISO15693, bare-metal)
 │   ├── pm/                    # Power Manager (STM32F405, 9-ch ADC, EasyFlash)
 │   └── integration/           # Test harness for protocol bridges
-├── tests/                     # Unit tests (32 test files)
+├── tests/                     # Unit tests, vectors and traceability matrices
 │   ├── unit/                  # Per-component tests
 │   └── vectors/               # Golden test vectors (CRC, XTEA, frames)
 ├── vendor/                    # Third-party dependencies (pinned versions)
@@ -174,8 +178,11 @@ Each component has dedicated unit tests in `tests/unit/`:
 # Run all tests with verbose output
 ctest --test-dir build/host --output-on-failure -V
 
+# Check the reconstructed function, command and telemetry mappings
+python3 firmware/tools/check_coverage.py --strict
+
 # Run specific test
-./build/host/test_proto_frame
+ctest --test-dir build/host -R '^test_proto_frame$'
 
 # Run with memory sanitizers (requires host-debug preset)
 cmake --preset host-debug -DRM_SANITIZE=ON
@@ -462,4 +469,4 @@ tools/build_arm.sh  # Verifies ARM targets still build
 
 For questions about this reconstruction project, refer to the project documentation or open an issue in the repository.
 
-**Build status**: ![Tests: 32/32 passing](https://img.shields.io/badge/tests-32%2F32%20passing-brightgreen) ![ARM: 3/3 targets](https://img.shields.io/badge/ARM%20targets-3%2F3-blue)
+**Build status**: ![Tests: 33/33 passing](https://img.shields.io/badge/tests-33%2F33%20passing-brightgreen) ![ARM: 6/6 targets](https://img.shields.io/badge/ARM%20targets-6%2F6-blue)

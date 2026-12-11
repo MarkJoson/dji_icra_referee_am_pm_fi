@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "shared" / "45_FINAL_CLASSIFICATION.tsv"
-OUT = Path(__file__).resolve().parents[1] / "tests" / "FUNCTION_MAP.tsv"
+OUT = ROOT / "tests" / "FUNCTION_MAP.tsv"
 
 FIELDS = [
     "addr", "module", "old_name", "classification", "confidence",

@@ -29,3 +29,8 @@ foreach(test_src ${RM_TEST_SOURCES})
     rm_apply_warnings(${test_name})
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME coverage_selftest
+    COMMAND ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/firmware/tools/check_coverage_selftest.py)

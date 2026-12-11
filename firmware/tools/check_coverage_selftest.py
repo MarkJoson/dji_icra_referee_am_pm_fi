@@ -6,26 +6,29 @@ non-strict gate to fail.  This proves that an empty test, a deleted symbol, or
 a changed command registration domain is not silently accepted.
 """
 import csv
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-IGNORE = shutil.ignore_patterns("build", "vendor", ".git", "__pycache__")
+ROOT = Path(__file__).resolve().parents[2]
 
 
-def run_gate(tree: Path) -> int:
-    script = tree / "tools" / "check_coverage.py"
+def run_gate(tree: Path) -> subprocess.CompletedProcess:
+    script = tree / "firmware" / "tools" / "check_coverage.py"
     return subprocess.run([sys.executable, str(script)], cwd=tree,
-                          stdout=subprocess.DEVNULL,
-                          stderr=subprocess.DEVNULL).returncode
+                          stdout=subprocess.PIPE, text=True)
 
 
 def copy_tree(dst: Path) -> Path:
-    tree = dst / "firmware"
-    shutil.copytree(ROOT, tree, ignore=IGNORE)
+    tree = dst / "RE_Modules"
+    for name in ("common", "projects", "tests"):
+        shutil.copytree(ROOT / name, tree / name)
+    tools_dir = tree / "firmware" / "tools"
+    tools_dir.mkdir(parents=True)
+    shutil.copy2(Path(__file__).with_name("check_coverage.py"), tools_dir)
     return tree
 
 
@@ -42,8 +45,6 @@ def mutate_missing_symbol(tree: Path) -> None:
                if r["disposition"] == "reimplement"
                and "*" not in r["new_symbol"] and r["new_symbol"])
     path = tree / row["new_file"]
-    if not path.is_file():
-        path = tree.parent / row["new_file"]
     text = path.read_text(encoding="utf-8")
     path.write_text(text.replace(row["new_symbol"], "removed_symbol", 1),
                     encoding="utf-8")
@@ -67,21 +68,24 @@ def mutate_command_domain(tree: Path) -> None:
 
 
 def main() -> int:
-    failures = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        tree = copy_tree(Path(tmp))
-        if run_gate(tree) != 0:
-            print("FAIL: baseline gate does not pass")
-            failures += 1
+    baseline = run_gate(ROOT)
+    if baseline.returncode != 0:
+        print(baseline.stdout)
+        return 1
 
-    for name, mutate in (("empty test", mutate_empty_test),
-                         ("deleted symbol", mutate_missing_symbol),
-                         ("command domain", mutate_command_domain)):
+    failures = 0
+    for mutate, diagnostic in (
+        (mutate_empty_test, r"empty/assertion-free test files: [1-9]"),
+        (mutate_missing_symbol, r"new_symbol absent from mapped file: [1-9]"),
+        (mutate_command_domain, r"command set: INCOMPLETE"),
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             tree = copy_tree(Path(tmp))
             mutate(tree)
-            if run_gate(tree) == 0:
-                print(f"FAIL: gate accepts mutation: {name}")
+            result = run_gate(tree)
+            if result.returncode != 1 or not re.search(diagnostic, result.stdout):
+                print(f"FAIL: {mutate.__name__} did not report {diagnostic}")
+                print(result.stdout)
                 failures += 1
 
     print(f"coverage selftest: {'PASS' if failures == 0 else 'FAIL'}")

@@ -4,19 +4,19 @@ import csv
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CMD = ROOT / "tests" / "COMMAND_MATRIX.tsv"
 TEL = ROOT / "tests" / "TELEMETRY_MATRIX.tsv"
 
 CMD_MAP = {
-    "AM": ("src/modules/am/am_commands.c", "am_cmd_table", "test_am_commands"),
-    "FI": ("src/modules/fi/fi_commands.c", "fi_commands_handle", "test_fi_commands"),
-    "PM": ("src/modules/pm/pm_commands.c", "pm_commands_dispatch", "test_pm_all"),
+    "AM": ("projects/am/src/am_commands.c", "am_cmd_table", "test_am_commands"),
+    "FI": ("projects/fi/src/fi_commands.c", "fi_commands_handle", "test_fi_commands"),
+    "PM": ("projects/pm/src/pm_commands.c", "pm_commands_dispatch", "test_pm_all"),
 }
 TEL_MAP = {
-    "AM": ("src/modules/am/am_telemetry.c", "am_telemetry_*", "test_am_telemetry"),
-    "FI": ("src/modules/fi/fi_report.c", "fi_report_*", "test_fi_report"),
-    "PM": ("src/modules/pm/pm_commands.c", "pm_commands_send_*", "test_pm_all"),
+    "AM": ("projects/am/src/am_telemetry.c", "am_telemetry_*", "test_am_telemetry"),
+    "FI": ("projects/fi/src/fi_report.c", "fi_report_*", "test_fi_report"),
+    "PM": ("projects/pm/src/pm_commands.c", "pm_commands_send_*", "test_pm_all"),
 }
 
 

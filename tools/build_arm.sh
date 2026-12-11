@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross-build the three ARM firmware images (FI / AM / PM) via CMake presets.
+# Cross-build the SIL and board images (FI / AM / PM) via CMake presets.
 #
 # Usage:
 #   tools/build_arm.sh
@@ -11,7 +11,7 @@
 #
 # Optional overrides: ARM_CC, ARM_SIZE, ARM_OBJCOPY.
 #
-# Each preset writes its image, binary and map to build/<preset>/ and runs the
+# Each preset writes both images, binaries and maps to build/<preset>/ and runs the
 # per-project size-budget gate (Flash/RAM limits declared in the project
 # CMakeLists.txt); an over-budget image fails the build (RM_STRICT_SIZES).
 set -euo pipefail
@@ -41,52 +41,24 @@ fi
 
 echo "ARM toolchain: $("$CC" --version | head -n1)"
 
-# 2. Preset -> expected ELF name --------------------------------------------
-PRESETS=(arm-fi arm-am arm-pm)
-declare -A ELF=(
-    [arm-fi]="rm_fi.elf"
-    [arm-am]="rm_am.elf"
-    [arm-pm]="rm_pm.elf"
-)
+for module in fi am pm; do
+    preset="arm-${module}"
+    cmake --preset "$preset" \
+        -DRM_ARM_CC:FILEPATH="$(command -v "$CC")" \
+        -DCMAKE_SIZE:FILEPATH="$(command -v "$SIZE")" \
+        -DCMAKE_OBJCOPY:FILEPATH="$(command -v "$OBJCOPY")"
+    cmake --build --preset "$preset"
 
-# 3. Configure + build + size-report each image ------------------------------
-status=0
-for preset in "${PRESETS[@]}"; do
-    bin_dir="build/${preset}"
-    elf="${bin_dir}/${ELF[$preset]}"
-
-    echo
-    echo "============================================================"
-    echo "== ${preset} (-> ${elf})"
-    echo "============================================================"
-
-    cmake --preset "${preset}"
-    cmake --build --preset "${preset}"
-
-    if [[ ! -f "$elf" ]]; then
-        echo "error: expected image '${elf}' was not produced" >&2
-        status=1
-        continue
-    fi
-
-    echo "---- size: ${elf} ----"
-    "$SIZE" "$elf"
-    if [[ -f "${elf%.elf}.bin" ]]; then
-        echo "bin: ${elf%.elf}.bin ($(stat -c '%s' "${elf%.elf}.bin") bytes)"
-    else
-        echo "error: expected binary '${elf%.elf}.bin' was not produced" >&2
-        status=1
-    fi
-    if [[ -f "${elf%.elf}.map" ]]; then
-        echo "map: ${elf%.elf}.map"
-    fi
+    for image in "rm_${module}" "rm_${module}_board"; do
+        for extension in elf bin map; do
+            file="build/${preset}/${image}.${extension}"
+            if [[ ! -s "$file" ]]; then
+                echo "error: missing or empty firmware artefact: $file" >&2
+                exit 1
+            fi
+        done
+        "$SIZE" "build/${preset}/${image}.elf"
+    done
 done
 
-echo
-if [[ $status -ne 0 ]]; then
-    echo "ARM build FAILED" >&2
-    exit $status
-fi
-
-echo "ARM build complete: ${PRESETS[*]}"
-echo "Artifacts under: ${ROOT}/build/{arm-fi,arm-am,arm-pm}/"
+echo "ARM build complete: six images under build/arm-{fi,am,pm}/"

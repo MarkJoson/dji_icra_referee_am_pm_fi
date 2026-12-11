@@ -35,9 +35,19 @@
       }
     },
     {
+      "name": "arm-environment",
+      "hidden": true,
+      "environment": {
+        "CFLAGS": "",
+        "ASMFLAGS": "",
+        "LDFLAGS": ""
+      }
+    },
+    {
       "name": "arm-fi",
+      "inherits": "arm-environment",
       "displayName": "ARM FI (Cortex-M0)",
-      "description": "STM32F042C6 firmware image (rm_fi.elf/.bin/.map)",
+      "description": "STM32F042C6 SIL (rm_fi) and board (rm_fi_board) images",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/arm-fi",
       "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m0.cmake",
@@ -52,8 +62,9 @@
     },
     {
       "name": "arm-am",
+      "inherits": "arm-environment",
       "displayName": "ARM AM (Cortex-M4F)",
-      "description": "STM32F303CB firmware image (rm_am.elf/.bin/.map)",
+      "description": "STM32F303CB SIL (rm_am) and board (rm_am_board) images",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/arm-am",
       "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m4f.cmake",
@@ -68,8 +79,9 @@
     },
     {
       "name": "arm-pm",
+      "inherits": "arm-environment",
       "displayName": "ARM PM (Cortex-M4F)",
-      "description": "STM32F405RG firmware image (rm_pm.elf/.bin/.map)",
+      "description": "STM32F405RG SIL (rm_pm) and board (rm_pm_board) images",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/arm-pm",
       "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m4f.cmake",

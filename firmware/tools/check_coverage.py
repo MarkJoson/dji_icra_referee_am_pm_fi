@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FUNCTION_MAP = ROOT / "tests" / "FUNCTION_MAP.tsv"
 COMMANDS = ROOT / "tests" / "COMMAND_MATRIX.tsv"
 TELEMETRY = ROOT / "tests" / "TELEMETRY_MATRIX.tsv"
@@ -34,15 +34,9 @@ def main() -> int:
     tels = read_tsv(TELEMETRY)
     reimpl = [r for r in funcs if r["disposition"] == "reimplement"]
     missing_file = [r for r in reimpl if not r["new_file"]]
-    def file_exists(path):
-        candidate = ROOT / path
-        if candidate.is_file():
-            return True
-        # Some rows carry paths relative to RE_Modules (firmware/src/...).
-        return (ROOT.parent / path).is_file()
-
     nonexistent_file = [
-        r for r in reimpl if r["new_file"] and not file_exists(r["new_file"])
+        r for r in (*reimpl, *cmds, *tels)
+        if r["new_file"] and not (ROOT / r["new_file"]).is_file()
     ]
     missing_symbol = [r for r in reimpl if not r["new_symbol"]]
     missing_test_file = []
@@ -75,8 +69,6 @@ def main() -> int:
         if (not sym) or ("*" in sym) or ("." in sym):
             continue
         path = ROOT / r["new_file"] if r["new_file"] else None
-        if (path is not None) and (not path.is_file()):
-            path = ROOT.parent / r["new_file"]
         if (path is None) or (not path.is_file()):
             continue
         try:
