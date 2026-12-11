@@ -1,0 +1,15 @@
+# Golden A/B frame vectors captured from the reference build.
+# ctx: byte2=0x12 byte3=0x34 byte4=0x02 byte5=0x00 byte9=0x00
+# payload AA BB, cmd=0x0002, seq=0x1500
+
+A 18B:
+5a 02 00 00 15 02 00 12 34 02 01 02 00 38 aa bb cd 44
+
+B 19B:
+5a 02 00 15 02 00 12 34 02 00 00 15 00 02 00 aa bb 88 95
+
+# CRC / XTEA reference vectors
+CRC8("123456789", seed 0x77)  = fb
+CRC16("123456789", seed 0x1862) = dded
+XTEA block({01234567,89abcdef}, key{01234567,89abcdef,01234567,89abcdef})
+  = {50f096ad, f10f1b0f}   # 16-round vendor variant

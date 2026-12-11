@@ -1,0 +1,7 @@
+id	upstream	ref	commit	license	path	sha256
+stm32cube-f0	https://github.com/STMicroelectronics/STM32CubeF0.git	v1.12.0	693b250128d3505fe0ecf00c6271e2fa1d38f74f	BSD-3-Clause AND Apache-2.0	vendor/stm32cube/f0	6116ba5ffdf5b9aaf77d04c82a6e07c2bd7d22e13f1f1fac80fcdbdcf332b936
+stm32cube-f3	https://github.com/STMicroelectronics/STM32CubeF3.git	v1.12.0	928cd199ed63e79a26130fc5fb4c4bfc69bac9ba	BSD-3-Clause AND Apache-2.0	vendor/stm32cube/f3	459e1d25df6133f0a2ff3e775091c35c55d0a8eeaf034d3b074b68663133d86f
+stm32cube-f4	https://github.com/STMicroelectronics/STM32CubeF4.git	v1.29.0	94895b5f5f42522741f49d902ad9b8af32ded191	BSD-3-Clause AND Apache-2.0	vendor/stm32cube/f4	67230eea1c06d4e5d293eb30eceaefb95dc004bd1f85bfceb6896499127f63a7
+cmsis-rtx	https://github.com/ARM-software/CMSIS_5.git	5.9.0	2b7495b8535bdcb306dac29b9ded4cfb679d7e5c	Apache-2.0	vendor/cmsis-rtx	5df1d768306991bc29990274f630667510adadc47877595ab964b8f5a7480444
+cmsis-core	https://github.com/ARM-software/CMSIS_5.git	5.9.0	2b7495b8535bdcb306dac29b9ded4cfb679d7e5c	Apache-2.0	vendor/cmsis-core	4a8c9d7721493edf7adcb77ba027b8f7aaa522ac1b22b1147405ef76a8e45679
+easyflash	https://github.com/armink/EasyFlash.git	4.0.0	e8483594f3cd0f0f02d239d3466e3c4fb6256e84	MIT	vendor/easyflash	a18109ea0af8812925ed866e0288d9a723ff14bf35cb2609f4fde2c38184f74a

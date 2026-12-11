@@ -1,0 +1,17 @@
+# vendor.lock.example — Phase 0 初始候选（复制到 firmware/vendor.lock 前需复核）
+# 字段：id  upstream  ref  commit  license  mode  extract_paths  sha256
+# mode: vendor | tool | reference-only
+# sha256: 取用文件集合的哈希；Phase 0 生成前为 TBD
+
+stm32cube-f0	https://github.com/STMicroelectronics/STM32CubeF0.git	v1.12.0	693b250128d3505fe0ecf00c6271e2fa1d38f74f	BSD-3-Clause (HAL/LL) + Apache-2.0 (CMSIS Device)	vendor	Drivers/STM32F0xx_HAL_Driver,Drivers/CMSIS/Device/ST/STM32F0xx	TBD
+stm32cube-f3	https://github.com/STMicroelectronics/STM32CubeF3.git	v1.12.0	928cd199ed63e79a26130fc5fb4c4bfc69bac9ba	BSD-3-Clause (HAL/LL) + Apache-2.0 (CMSIS Device)	vendor	Drivers/STM32F3xx_HAL_Driver,Drivers/CMSIS/Device/ST/STM32F3xx	TBD
+stm32cube-f4	https://github.com/STMicroelectronics/STM32CubeF4.git	v1.29.0	94895b5f5f42522741f49d902ad9b8af32ded191	BSD-3-Clause (HAL/LL) + Apache-2.0 (CMSIS Device)	vendor	Drivers/STM32F4xx_HAL_Driver,Drivers/CMSIS/Device/ST/STM32F4xx	TBD
+stm32-spl-f0	TBD (ST 官方 SPL 包/镜像)	TBD	TBD	ST Liberty SW License	vendor	TBD	TBD
+stm32-spl-f3	TBD (ST 官方 SPL 包/镜像)	TBD	TBD	ST Liberty SW License	vendor	TBD	TBD
+stm32-spl-f4	TBD (ST 官方 SPL 包/镜像)	TBD	TBD	ST Liberty SW License	vendor	TBD	TBD
+cmsis5-rtx4	https://github.com/ARM-software/CMSIS_5.git	5.9.0	2b7495b8535bdcb306dac29b9ded4cfb679d7e5c	Apache-2.0	vendor	CMSIS/RTOS/RTX	TBD
+cmsis-rtx5	https://github.com/ARM-software/CMSIS-RTX.git	v5.9.1	b566de42a5bf77d8b080f521cefc38ec7c45a3cc	Apache-2.0	vendor	Source	TBD
+cmsis-dsp	https://github.com/ARM-software/CMSIS-DSP.git	v1.18.0	4b6f26593e9d3b24a9bc93b3646a3a859238eae2	Apache-2.0	vendor	Source	TBD
+easyflash	https://github.com/armink/EasyFlash.git	4.0.0	e8483594f3cd0f0f02d239d3466e3c4fb6256e84	MIT	vendor	easyflash	TBD
+roborst-firmware	https://github.com/RoboMaster/RoboRTS-Firmware.git	icra2021	(unpinned)	GPL-3.0-or-later	reference-only	-	-
+libopencm3	https://github.com/libopencm3/libopencm3.git	(unpinned)	(unpinned)	GPL-3.0	reference-only	-	-

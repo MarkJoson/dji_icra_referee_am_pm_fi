@@ -1,0 +1,22 @@
+module	id	period/trigger	new_file	new_symbol	test_id	status
+AM	0x100	DMA half/full	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x152	DMA half/full	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x150	Attack_Detect sampling	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x151	Attack_Detect start	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x240+robot_type	UID raw frame	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x350	EffectLed startup once	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x100B	LED effect	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x100C	LED effect	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x100D	LED effect	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x1102	LED effect	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x2C	error	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+AM	0x1101	error	src/modules/am/am_telemetry.c	am_telemetry_*	test_am_telemetry	implemented
+FI	0x1600	100 ms per queued UID	src/modules/fi/fi_report.c	fi_report_*	test_fi_report	implemented
+FI	0x1500	500 ms heartbeat	src/modules/fi/fi_report.c	fi_report_*	test_fi_report	implemented
+PM	0x1500	500 ms heartbeat	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x1803	switch change one-shot	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x1805	every 50 x 2-tick samples	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x1807	event forward	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x1800	forward frame	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x2F	8 counters	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
+PM	0x100	loopback	src/modules/pm/pm_commands.c	pm_commands_send_*	test_pm_all	implemented
