@@ -196,7 +196,8 @@ rm_err_t pm_app_poll(pm_app_t *app, uint32_t now_ms)
             status = 0x66u;
         }
         app->last_heartbeat_ms = now_ms;
-        one = pm_hal_frame_send(app->hal, PM_MC_ADDR, 0x1500u, &status, 1u);
+        one = pm_hal_frame_send(app->hal, PM_MC_ADDR, PM_CMD_ADDR_1500,
+                                &status, 1u);
         if ((one != RM_OK) && (rc == RM_OK)) {
             rc = one;
         }

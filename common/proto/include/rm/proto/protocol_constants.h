@@ -41,6 +41,9 @@
 #define RM_ADDR_ID_WILDCARD 0x1Fu
 #define RM_ADDR_GROUP 0xE0u /* FI group form accepted in addition to 0x1F */
 
+/* Vendor module type bytes used in the address type field. */
+#define RM_ADDR_TYPE_ARMOR 0x02u
+
 /* Size limits and message-object header sizes (bytes). */
 #define RM_MAX_FRAME_SIZE 0x200u /* largest payload accepted by the vendor */
 #define RM_MSG_HEADER_SIZE_AM_PM 0x2Cu

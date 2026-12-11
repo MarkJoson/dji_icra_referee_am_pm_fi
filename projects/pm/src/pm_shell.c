@@ -100,7 +100,7 @@ static bool pm_shell_parse_i32(const char *text, int32_t *value)
         negative = (*p == '-');
         ++p;
     }
-    limit = negative ? 0x80000000u : 0x7FFFFFFFu;
+    limit = negative ? (uint32_t)INT32_MIN : (uint32_t)INT32_MAX;
     if ((p[0] == '0') && ((p[1] == 'x') || (p[1] == 'X'))) {
         p += 2;
         if (*p == '\0') {
@@ -246,7 +246,7 @@ static void pm_shell_hex_encode(const uint8_t *data, size_t len, char *out)
 rm_err_t pm_shell_generate_password(pm_shell_t *shell)
 {
     uint8_t random_bytes[16];
-    uint8_t input[0x3Fu];
+    uint8_t input[PM_SHELL_INPUT_BUF];
     uint8_t digest[RM_SHA256_DIGEST_LEN];
     char text[96];
     uint8_t factory = 0u;
@@ -534,7 +534,7 @@ rm_err_t pm_shell_feed(pm_shell_t *shell, const uint8_t *data, size_t len)
             }
             shell->line_len = 0u;
             shell->overflow = false;
-        } else if ((byte == (uint8_t)'\b') || (byte == 0x7Fu)) {
+        } else if ((byte == (uint8_t)'\b') || (byte == PM_SHELL_KEY_DEL)) {
             if (shell->line_len != 0u) {
                 shell->line_len--;
             }

@@ -320,7 +320,8 @@ static rm_err_t am_cmd_2f_stats(am_commands_ctx_t *ctx,
     pos = am_cmd_put_str(text, sizeof(text), pos, "),data source:");
     pos = am_cmd_put_int(text, sizeof(text), pos, source);
     (void)pos;
-    return am_cmd_respond(ctx, 0x2Fu, (const uint8_t *)text, sizeof(text));
+    return am_cmd_respond(ctx, AM_CMD_STATS, (const uint8_t *)text,
+                          sizeof(text));
 }
 
 /* --------------------------------------------------------------- 0x31/32 */
@@ -357,7 +358,7 @@ static rm_err_t am_cmd_32_report_attack(am_commands_ctx_t *ctx,
         rm_put_le32(out, AM_PARAMS_ATTACK_MAGIC);
         out[4] = 1u;
     }
-    return am_cmd_respond(ctx, 0x33u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_ATTACK_PARAMS_REPLY, out, sizeof(out));
 }
 
 /* ------------------------------------------------------------------ 0x80 */
@@ -379,7 +380,7 @@ static rm_err_t am_cmd_80_device_info(am_commands_ctx_t *ctx,
         out[13] = 0u;
         out[14] = 0u;
         out[15] = 4u;
-        return am_cmd_respond(ctx, 0x80u, out, 0x18u);
+        return am_cmd_respond(ctx, AM_CMD_DEVICE_INFO, out, 0x18u);
     }
     if (frame->payload[0] != 1u) {
         return RM_ERR_PARAM;
@@ -392,7 +393,7 @@ static rm_err_t am_cmd_80_device_info(am_commands_ctx_t *ctx,
     out[0xE1] = 0u;
     out[0xE2] = 0u;
     out[0xE3] = 4u;
-    return am_cmd_respond(ctx, 0x80u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_DEVICE_INFO, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x81/85 */
@@ -404,14 +405,14 @@ static rm_err_t am_cmd_81_85_status(am_commands_ctx_t *ctx,
     RM_UNUSED(frame);
     out[0] = 7u;
     am_cmd_uid_copy(ctx, &out[1]);
-    return am_cmd_respond(ctx, 0x81u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_STATUS_81, out, sizeof(out));
 }
 
 /* ----------------------------------------------------------------- 0x100 */
 static rm_err_t am_cmd_100_forward(am_commands_ctx_t *ctx,
                                    const am_cmd_frame_t *frame)
 {
-    return am_cmd_respond(ctx, 0x100u, frame->payload, frame->len);
+    return am_cmd_respond(ctx, AM_CMD_FORWARD, frame->payload, frame->len);
 }
 
 /* --------------------------------------------------------------- 0x1005 */
@@ -484,7 +485,7 @@ static rm_err_t am_cmd_1007_peak(am_commands_ctx_t *ctx,
         }
     }
     memcpy(&out[10], frame->payload, 0x20u);
-    return am_cmd_respond(ctx, 0x1007u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_PEAK, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x1009 */
@@ -507,7 +508,7 @@ static rm_err_t am_cmd_1009_scaled(am_commands_ctx_t *ctx,
                       10.0f;
         rm_put_le_f32(&out[1u + (4u * (size_t)ch)], value);
     }
-    return am_cmd_respond(ctx, 0x1009u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_SCALED, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x100A */
@@ -537,7 +538,7 @@ static rm_err_t am_cmd_1010_uid(am_commands_ctx_t *ctx,
 
     RM_UNUSED(frame);
     am_cmd_uid_copy(ctx, out);
-    return am_cmd_respond(ctx, 0x1010u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_UID, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x1011 */
@@ -589,7 +590,7 @@ static rm_err_t am_cmd_1012_adc(am_commands_ctx_t *ctx,
         rm_put_le16(&out[24u + (2u * (size_t)ch)],
                     (uint16_t)am_cmd_channel_baseline(ctx, ch));
     }
-    return am_cmd_respond(ctx, 0x1012u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_ADC, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x1013 */
@@ -610,7 +611,7 @@ static rm_err_t am_cmd_1013_raw(am_commands_ctx_t *ctx,
         float value = (am_cmd_channel_baseline(ctx, ch) - offset) * scale;
         rm_put_le_f32(&out[4u * (size_t)ch], value);
     }
-    return am_cmd_respond(ctx, 0x1013u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_RAW, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x1015 */
@@ -713,7 +714,7 @@ static rm_err_t am_cmd_1017_thresholds(am_commands_ctx_t *ctx,
     rm_put_le_f32(&out[0], am_params_beat_bias(ctx->params));
     rm_put_le_f32(&out[4], am_params_threshold_low(ctx->params));
     rm_put_le_f32(&out[8], am_params_threshold(ctx->params));
-    return am_cmd_respond(ctx, 0x1017u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_THRESHOLDS, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x1018 */
@@ -729,7 +730,7 @@ static rm_err_t am_cmd_1018_report(am_commands_ctx_t *ctx,
     rm_put_le_f32(&out[0], am_params_beat_bias(ctx->params));
     rm_put_le_f32(&out[4], am_params_threshold_low(ctx->params));
     rm_put_le_f32(&out[8], am_params_threshold(ctx->params));
-    return am_cmd_respond(ctx, 0x1018u, out, sizeof(out));
+    return am_cmd_respond(ctx, AM_CMD_REPORT, out, sizeof(out));
 }
 
 /* --------------------------------------------------------------- 0x101A */
@@ -767,7 +768,7 @@ static rm_err_t am_cmd_101b_led_report(am_commands_ctx_t *ctx,
     if (err != RM_OK) {
         return err;
     }
-    return am_cmd_respond(ctx, 0x101Bu, ctx->params->record.led_config,
+    return am_cmd_respond(ctx, AM_CMD_LED_REPORT, ctx->params->record.led_config,
                           0x30u);
 }
 
@@ -821,37 +822,37 @@ static rm_err_t am_cmd_1506_reinit(am_commands_ctx_t *ctx,
 
 /* ---------------------------------------------------------------- table */
 const am_cmd_entry_t am_cmd_table[AM_CMD_COUNT] = {
-    {0x0004u, 2u, 2u, am_cmd_04_set_id},
-    {0x0005u, 4u, 4u, am_cmd_05_set_config},
-    {0x0006u, 4u, 4u, am_cmd_06_set_config_live},
-    {0x002Bu, 4u, 4u, am_cmd_2b_led},
-    {0x002Eu, 1u, 1u, am_cmd_2e_group},
-    {0x002Fu, 0u, 0u, am_cmd_2f_stats},
-    {0x0031u, 0x15u, 0x15u, am_cmd_31_save_attack},
-    {0x0032u, 0u, 0u, am_cmd_32_report_attack},
-    {0x0080u, 0u, 1u, am_cmd_80_device_info},
-    {0x0081u, 0u, 0u, am_cmd_81_85_status},
-    {0x0085u, 0u, 0u, am_cmd_81_85_status},
-    {0x0100u, 0u, 0x0200u, am_cmd_100_forward},
-    {0x1005u, 1u, 1u, am_cmd_1005_set_group},
-    {0x1007u, 0x20u, 0x20u, am_cmd_1007_peak},
-    {0x1009u, 0u, 0u, am_cmd_1009_scaled},
-    {0x100Au, 0u, 0u, am_cmd_100a_restart},
-    {0x100Eu, 1u, 1u, am_cmd_100e_reinit},
-    {0x1010u, 0u, 0u, am_cmd_1010_uid},
-    {0x1011u, 13u, 13u, am_cmd_1011_match_uid},
-    {0x1012u, 0u, 0u, am_cmd_1012_adc},
-    {0x1013u, 0u, 0u, am_cmd_1013_raw},
-    {0x1015u, 1u, 8u, am_cmd_1015_send},
-    {0x1016u, 0u, 0u, am_cmd_1016_clear},
-    {0x1017u, 12u, 12u, am_cmd_1017_thresholds},
-    {0x1018u, 0u, 1u, am_cmd_1018_report},
-    {0x101Au, 0x30u, 0x30u, am_cmd_101a_led_config},
-    {0x101Bu, 0u, 0u, am_cmd_101b_led_report},
-    {0x1100u, 8u, 8u, am_cmd_1100_forward},
-    {0x1103u, 4u, 4u, am_cmd_1103_mailbox},
-    {0x1500u, 0u, 8u, am_cmd_1500_set_addr},
-    {0x1506u, 0u, 0u, am_cmd_1506_reinit}
+    {AM_CMD_SET_ID, 2u, 2u, am_cmd_04_set_id},
+    {AM_CMD_SET_CONFIG, 4u, 4u, am_cmd_05_set_config},
+    {AM_CMD_SET_CONFIG_LIVE, 4u, 4u, am_cmd_06_set_config_live},
+    {AM_CMD_LED, 4u, 4u, am_cmd_2b_led},
+    {AM_CMD_GROUP, 1u, 1u, am_cmd_2e_group},
+    {AM_CMD_STATS, 0u, 0u, am_cmd_2f_stats},
+    {AM_CMD_SAVE_ATTACK, 0x15u, 0x15u, am_cmd_31_save_attack},
+    {AM_CMD_REPORT_ATTACK, 0u, 0u, am_cmd_32_report_attack},
+    {AM_CMD_DEVICE_INFO, 0u, 1u, am_cmd_80_device_info},
+    {AM_CMD_STATUS_81, 0u, 0u, am_cmd_81_85_status},
+    {AM_CMD_STATUS_85, 0u, 0u, am_cmd_81_85_status},
+    {AM_CMD_FORWARD, 0u, 0x0200u, am_cmd_100_forward},
+    {AM_CMD_SET_GROUP, 1u, 1u, am_cmd_1005_set_group},
+    {AM_CMD_PEAK, 0x20u, 0x20u, am_cmd_1007_peak},
+    {AM_CMD_SCALED, 0u, 0u, am_cmd_1009_scaled},
+    {AM_CMD_RESTART, 0u, 0u, am_cmd_100a_restart},
+    {AM_CMD_REINIT, 1u, 1u, am_cmd_100e_reinit},
+    {AM_CMD_UID, 0u, 0u, am_cmd_1010_uid},
+    {AM_CMD_MATCH_UID, 13u, 13u, am_cmd_1011_match_uid},
+    {AM_CMD_ADC, 0u, 0u, am_cmd_1012_adc},
+    {AM_CMD_RAW, 0u, 0u, am_cmd_1013_raw},
+    {AM_CMD_SEND, 1u, 8u, am_cmd_1015_send},
+    {AM_CMD_CLEAR, 0u, 0u, am_cmd_1016_clear},
+    {AM_CMD_THRESHOLDS, 12u, 12u, am_cmd_1017_thresholds},
+    {AM_CMD_REPORT, 0u, 1u, am_cmd_1018_report},
+    {AM_CMD_LED_CONFIG, 0x30u, 0x30u, am_cmd_101a_led_config},
+    {AM_CMD_LED_REPORT, 0u, 0u, am_cmd_101b_led_report},
+    {AM_CMD_FORWARD_1100, 8u, 8u, am_cmd_1100_forward},
+    {AM_CMD_MAILBOX, 4u, 4u, am_cmd_1103_mailbox},
+    {AM_CMD_SET_ADDR, 0u, 8u, am_cmd_1500_set_addr},
+    {AM_CMD_REINIT_1506, 0u, 0u, am_cmd_1506_reinit}
 };
 
 RM_STATIC_ASSERT((sizeof(am_cmd_table) / sizeof(am_cmd_table[0])) ==

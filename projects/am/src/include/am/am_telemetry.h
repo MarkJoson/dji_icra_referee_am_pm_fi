@@ -53,6 +53,20 @@ extern "C" {
 #define AM_CAN_ID_LED_FRAME_END 0x100Du
 #define AM_CAN_ID_ERROR_REPORT 0x1101u
 #define AM_CAN_ID_LED_ERROR 0x1102u
+/* Raw CAN event of the auto-addressing calibration: one per completed step,
+ * zero payload. */
+#define AM_CAN_ID_CALIB_NOTIFY 0x0250u
+
+/* Extended CAN id packing for the UID report: (base + type) fills the 11-bit
+ * id field, shifted into the 29-bit layout the HAL expects. */
+#define AM_UID_CAN_ID_FIELD_MASK 0x7FFu
+#define AM_UID_CAN_ID_FIELD_SHIFT 18u
+
+/* Reference receiver types for the framed telemetry destinations:
+ * LED bursts go to 0x83/0, 0x1101 to 0x80/0 and the 0x2C error log to 0x82/0. */
+#define AM_RX_TYPE_LED_FRAME 0x83u
+#define AM_RX_TYPE_ERROR_REPORT 0x80u
+#define AM_RX_TYPE_ERROR_LOG 0x82u
 
 #define AM_TELEMETRY_SCALED_PERIOD_MS 500u
 #define AM_TELEMETRY_STATUS_DELAY_MS 500u

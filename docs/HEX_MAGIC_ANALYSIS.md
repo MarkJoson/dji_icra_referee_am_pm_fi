@@ -215,3 +215,54 @@ buf[6] = 0x21;  // 块数量
 - STM32F0xx 参考手册：Flash、CAN 寄存器定义
 - DJI RoboMaster 协议文档（逆向分析结果）
 - XTEA 加密算法标准
+
+---
+
+## 9. 本轮语义化落地记录（AM/PM 命令与帧语义）
+
+以下推断已直接改写进源码（纯宏重命名 + 可证明等价的字面量替换），
+host 构建 33/33 测试通过，arm-am/arm-pm Flash/RAM 占用与改动前逐字节一致。
+
+### 9.1 AM 命令 ID（am_commands.h 新增 AM_CMD_*）
+| ID | 语义 | 依据 |
+|----|------|------|
+| 0x0004/05/06 | 设置机器人类型/id、配置字(持久/实时) | 处理函数行为 |
+| 0x002B/2E | LED 通道命令 / 模块分组色 | am_led 处理 |
+| 0x002F | ASCII 状态文本(bullent/glof/collision/bias) | 格式化输出 |
+| 0x0031/32 | 攻击参数写入/回报(回复带 0x33) | 参数记录 |
+| 0x0080/81/85 | 设备信息(短/全)/状态 | 回复布局 |
+| 0x0100 | 回环转发(原样回显) | 处理函数 |
+| 0x1005 | 设置分组(0xFF=自动编址) | 校准循环 |
+| 0x1007/09/12/13 | 峰值谱/缩放值/ADC 标定/原始值 | 回复布局 |
+| 0x1010/11 | UID 读取/匹配(13字节) | UID 处理 |
+| 0x1015/16/17/18 | 上报目标/清除装甲状态/击打阈值/阈值回报 | 参数 |
+| 0x101A/1B | LED 配置写入/回报(0x30字节) | 参数记录 |
+| 0x1100/03 | 错误上报调度/邮箱(4字节) | 遥测 |
+| 0x1500/06 | 地址指派/复位(0x1500 双向:AM 上行状态心跳) | 处理函数 |
+| 0x1000/14/19 | (仅发送)攻击事件报告/ADC 均值/1s 状态 | am_app 轮询 |
+
+### 9.2 帧与打包语义
+| 常量 | 值 | 语义 |
+|------|----|------|
+| `RM_FRAME_FLAG_XTEA` | 0x02 | B 帧 flag bit1:内容 XTEA 加密(与 FI_REPORT_FLAGS_XTEA 一致,解密器以 (flags&7)==2 判断) |
+| `RM_ADDR_TYPE_ARMOR` | 0x02 | 地址类型字节:装甲模块 |
+| `AM_CAN_ID_CALIB_NOTIFY` | 0x250 | 自动编址校准的每步握手 CAN 事件 |
+| `AM_UID_CAN_ID_FIELD_MASK/SHIFT` | 0x7FF/18 | 扩展 CAN ID 打包:(base+type)&0x7FF<<18 |
+| `AM_LED_FRAME_DATA_SIZE` | 0x103 | LED 突发数据帧:3字节头+128×i16 增量 |
+| `AM_LED_FRAME_HDR_W0/W8` | 0x0400/0x02000700 | LED 起止帧固定头字(语义不透明,按偏移命名) |
+| `AM_RX_TYPE_*` | 0x83/80/82 | LED 帧/错误报告/错误日志的参考接收端类型 |
+| `AM_CMD_ATTACK_PARAMS_REPLY` | 0x0033 | 0x32 攻击参数回报的回复 ID |
+
+### 9.3 PM 侧
+| 常量 | 值 | 语义 |
+|------|----|------|
+| `PM_CMD_CHEAKIN_REPLY` | 0x0033 | 0x32 签到读取的回复 ID |
+| `PM_CMD_DEBUG_1..8` | 0xE1,E3,E5,E7,E9,EB,ED,EF | 调试命令范围(奇数步进 2) |
+| `PM_A5_SOF` | 0xA5 | A5 扩展帧分隔字节 |
+| `PM_A5_ID_CAN_FEEDBACK` | 0x0202 | A5 子 ID:电机 CAN 反馈转发 |
+| `PM_SHELL_INPUT_BUF` / `PM_SHELL_KEY_DEL` | 0x3F / 0x7F | 密码提示缓冲 / DEL 编辑键 |
+| `PM_AUTOTEST_MAX_LENGTH/TIMES` | 0x200 / 0x1E | 通信自检帧长上限(协议最大值)/轮数上限 |
+
+### 9.4 通用哨兵
+- `0xFFFF` 哨兵(无效 CRC、漂移计数饱和)统一改为 `UINT16_MAX`。
+- `0x80000000/0x7FFFFFFF`(有符号解析界)改为 `INT32_MIN/INT32_MAX`。

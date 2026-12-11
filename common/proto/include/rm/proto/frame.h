@@ -22,6 +22,10 @@ typedef enum {
 
 #define RM_FRAME_ACK_REQ 0x20u
 #define RM_FRAME_ACK_RESP 0x80u
+/* B-frame flag bit 1: the frame body (cmd + payload) is XTEA-encrypted.
+ * Matches FI_REPORT_FLAGS_XTEA in the FI firmware; the decryptor keys on
+ * (flags & 7) == 2, so this bit doubles as the vendor content marker. */
+#define RM_FRAME_FLAG_XTEA 0x02u
 #define RM_FRAME_ACK_PAYLOAD_LEN 2u
 #define RM_FRAME_ACK_WIRE_LEN 19u
 

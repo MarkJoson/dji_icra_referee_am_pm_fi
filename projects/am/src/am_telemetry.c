@@ -116,8 +116,9 @@ static rm_err_t am_telemetry_uid_step(am_telemetry_t *t)
     /* Reference raw UID: extended 29-bit ID
      * (0x240+group)<<18 | (channel&3)<<16 | fragment_index.  Channel 0 is
      * used for the AM. */
-    base = (((uint32_t)AM_CAN_ID_UID_BASE +
-             (uint32_t)t->uid_tx_type) & 0x7FFu) << 18;
+    base = (((uint32_t)AM_CAN_ID_UID_BASE + (uint32_t)t->uid_tx_type) &
+            AM_UID_CAN_ID_FIELD_MASK)
+           << AM_UID_CAN_ID_FIELD_SHIFT;
     if (t->uid_tx_stage == 1u) {
         rm_err_t err = am_telemetry_raw(t, base, out, 8u);
 

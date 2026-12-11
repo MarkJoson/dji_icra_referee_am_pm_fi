@@ -2,6 +2,11 @@
 
 #include <string.h>
 
+/* Communication self-test bounds: payload up to the 0x200 protocol maximum,
+ * at most 0x1E (30) rounds, period 1..50 ms (checked with literals above). */
+#define PM_AUTOTEST_MAX_LENGTH 0x200u
+#define PM_AUTOTEST_MAX_TIMES 0x1Eu
+
 void pm_autotest_init(pm_autotest_t *at, const pm_hal_t *hal)
 {
     if (at == NULL) {
@@ -87,7 +92,8 @@ rm_err_t pm_autotest_comm_start(pm_autotest_t *at, uint16_t period_ms,
         return RM_ERR_PARAM;
     }
     if ((period_ms == 0u) || (period_ms > 50u) || (length == 0u) ||
-        (length > 0x200u) || (times == 0u) || (times > 0x1Eu)) {
+        (length > PM_AUTOTEST_MAX_LENGTH) || (times == 0u) ||
+        (times > PM_AUTOTEST_MAX_TIMES)) {
         return RM_ERR_PARAM;
     }
     at->period_ms = period_ms;

@@ -47,6 +47,10 @@ extern "C" {
 #define AM_LED_BREATH_PERIOD_MS 2000u
 #define AM_LED_FAULT_BRIGHTNESS 0xFFu
 
+/* One data part of the reference LED burst: 3-byte header (channel + u16
+ * offset) plus 128 x i16 deltas = 0x103 bytes. */
+#define AM_LED_FRAME_DATA_SIZE 0x103u
+
 #define AM_LED_CMD_CHANNEL 0x002Bu
 #define AM_LED_CMD_FRAME_START 0x100Bu
 #define AM_LED_CMD_FRAME_DATA 0x100Cu

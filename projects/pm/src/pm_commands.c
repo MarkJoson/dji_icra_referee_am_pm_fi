@@ -111,7 +111,7 @@ static rm_err_t pm_cmd_cheakin_read_handler(pm_cmd_ctx_t *ctx,
             (void)memset(&info[4], 0, PM_CHEAKIN_INFO_SIZE);
         }
     }
-    return pm_cmd_send(ctx, 0x0033u, info, sizeof(info));
+    return pm_cmd_send(ctx, PM_CMD_CHEAKIN_REPLY, info, sizeof(info));
 }
 
 static rm_err_t pm_cmd_device_info_handler(pm_cmd_ctx_t *ctx,
@@ -366,7 +366,7 @@ static rm_err_t pm_cmd_can_forward(pm_cmd_ctx_t *ctx, const uint8_t *payload,
     if (a5_len != 0u) {
         (void)memcpy(scratch, &payload[2], a5_len);
     }
-    if (id == 0x0202u) {
+    if (id == PM_A5_ID_CAN_FEEDBACK) {
         if ((ctx->can == NULL) || (!pm_can_motor_feedback_valid(ctx->can)) ||
             (a5_len < PM_CAN_FEEDBACK_LEN)) {
             return RM_ERR_STATE;
@@ -873,14 +873,14 @@ const pm_cmd_entry_t *pm_commands_table(size_t *count)
         {PM_CMD_CALIB_DUMP, 0u, 0u, pm_cmd_calib_dump, 0u},
         {PM_CMD_CALIB_APPLY, 0x20u, 0x200u, pm_cmd_calib_apply, 0u},
         {PM_CMD_LOOPBACK_TEST, 0u, 0u, pm_cmd_loopback_test, 0u},
-        {0x00E1u, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00E3u, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00E5u, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00E7u, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00E9u, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00EBu, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00EDu, 0u, 0x200u, pm_cmd_debug_handler, 0u},
-        {0x00EFu, 0u, 0x200u, pm_cmd_debug_handler, 0u}
+        {PM_CMD_DEBUG_1, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_2, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_3, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_4, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_5, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_6, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_7, 0u, 0x200u, pm_cmd_debug_handler, 0u},
+        {PM_CMD_DEBUG_8, 0u, 0x200u, pm_cmd_debug_handler, 0u}
     };
 
     if (count != NULL) {
@@ -1084,7 +1084,7 @@ rm_err_t pm_commands_a5_dispatch(pm_cmd_ctx_t *ctx, const pm_a5_frame_t *frame)
         return RM_ERR_PARAM;
     }
     switch (frame->id) {
-    case 0x0202u:
+    case PM_A5_ID_CAN_FEEDBACK:
         if (frame->len < PM_CAN_FEEDBACK_LEN) {
             return RM_ERR_LEN;
         }
@@ -1092,12 +1092,12 @@ rm_err_t pm_commands_a5_dispatch(pm_cmd_ctx_t *ctx, const pm_a5_frame_t *frame)
             pm_can_motor_set_feedback(ctx->can, frame->payload);
         }
         return RM_OK;
-    case 0x0100u:
+    case PM_CMD_LOOPBACK:
         return pm_hal_frame_send(ctx->hal, PM_MC_ADDR, PM_CMD_LOOPBACK, frame->payload,
                                  frame->len);
-    case 0x0103u:
-    case 0x0301u:
-    case 0x0305u:
+    case PM_CMD_FORWARD_103:
+    case PM_CMD_FORWARD_301:
+    case PM_CMD_FORWARD_305:
         return pm_cmd_forward_a5(ctx, frame->id, frame->payload, frame->len);
     default:
         break;

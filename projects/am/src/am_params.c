@@ -21,7 +21,7 @@ uint16_t am_params_record_crc(const am_params_record_t *rec)
     size_t tail_off = (size_t)offsetof(am_params_record_t, reserved0);
 
     if (rec == NULL) {
-        return 0xFFFFu;
+        return UINT16_MAX; /* invalid-CRC sentinel */
     }
     crc = rm_crc16_calc(bytes, 0x19u, (uint16_t)AM_PARAMS_CRC16_SEED);
     crc = rm_crc16_calc(bytes + tail_off,
@@ -46,7 +46,7 @@ void am_params_record_crc_update(am_params_record_t *rec)
 uint16_t am_params_factory_crc(const am_params_factory_t *fac)
 {
     if (fac == NULL) {
-        return 0xFFFFu;
+        return UINT16_MAX; /* invalid-CRC sentinel */
     }
     return rm_crc16_calc(fac, 0x42u, (uint16_t)AM_PARAMS_CRC16_SEED);
 }

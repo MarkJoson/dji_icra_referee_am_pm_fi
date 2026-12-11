@@ -271,7 +271,7 @@ static bool am_attack_variance_scan(am_attack_t *a)
             c->drift_count = 0u;
             continue;
         }
-        if (c->drift_count < 0xFFFFu) {
+        if (c->drift_count < UINT16_MAX) {
             c->drift_count++;
         }
         if (c->drift_count > AM_ATTACK_VARIANCE_COUNT_LIMIT) {

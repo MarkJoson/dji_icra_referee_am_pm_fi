@@ -15,6 +15,9 @@ extern "C" {
 #define PM_SHELL_LINE_MAX 128u
 #define PM_SHELL_MAX_ARGS 6u
 #define PM_SHELL_PASSWORD_HEX 64u
+/* Password-prompt scratch buffer (0x3F) and the DEL (0x7F) edit key. */
+#define PM_SHELL_INPUT_BUF 0x3Fu
+#define PM_SHELL_KEY_DEL 0x7Fu
 
 struct pm_cmd_ctx;
 

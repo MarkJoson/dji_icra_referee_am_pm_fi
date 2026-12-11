@@ -33,6 +33,11 @@ extern "C" {
 #define PM_A5_COMPLETE 1
 #define PM_A5_PARSE_ERROR (-1)
 
+/* The 0xA5 delimiter byte of the extension frame. */
+#define PM_A5_SOF 0xA5u
+/* A5 sub-id: CAN motor feedback forwarded by the manager. */
+#define PM_A5_ID_CAN_FEEDBACK 0x0202u
+
 typedef struct pm_a5_frame {
     uint16_t id;
     const uint8_t *payload;

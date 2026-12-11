@@ -40,7 +40,7 @@ int pm_a5_parse_byte(pm_a5_parser_t *parser, uint8_t byte, pm_a5_frame_t *out)
     }
     switch (parser->state) {
     case 0u:
-        if (byte == 0xA5u) {
+        if (byte == PM_A5_SOF) {
             parser->buf[0] = byte;
             parser->count = 1u;
             parser->state = 1u;
@@ -53,7 +53,7 @@ int pm_a5_parse_byte(pm_a5_parser_t *parser, uint8_t byte, pm_a5_frame_t *out)
     case 2u:
         parser->buf[parser->count++] = byte;
         parser->payload_len = rm_get_le16(&parser->buf[1]);
-        if (parser->payload_len < 0x77u) {
+        if (parser->payload_len <= PM_A5_MAX_PAYLOAD) {
             parser->state = 3u;
         } else {
             pm_a5_parser_reset(parser);
@@ -115,7 +115,7 @@ size_t pm_a5_encode(uint8_t *out, size_t cap, uint16_t id, const uint8_t *payloa
     if (cap < total) {
         return 0u;
     }
-    out[0] = 0xA5u;
+    out[0] = PM_A5_SOF;
     rm_put_le16(&out[1], (uint16_t)len);
     out[3] = seq;
     crc8 = rm_crc8_calc(out, 4u, (uint8_t)PM_A5_CRC8_SEED);

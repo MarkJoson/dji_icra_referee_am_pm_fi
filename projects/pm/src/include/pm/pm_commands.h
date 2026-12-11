@@ -48,6 +48,17 @@ extern "C" {
 #define PM_CMD_LOOPBACK_TEST 0x1813u
 #define PM_CMD_DEBUG_FIRST 0x00E1u
 #define PM_CMD_DEBUG_LAST 0x00EFu
+/* Per-id debug commands of the 0xE1..0xEF test range. */
+#define PM_CMD_DEBUG_1 0x00E1u
+#define PM_CMD_DEBUG_2 0x00E3u
+#define PM_CMD_DEBUG_3 0x00E5u
+#define PM_CMD_DEBUG_4 0x00E7u
+#define PM_CMD_DEBUG_5 0x00E9u
+#define PM_CMD_DEBUG_6 0x00EBu
+#define PM_CMD_DEBUG_7 0x00EDu
+#define PM_CMD_DEBUG_8 0x00EFu
+/* Reply id carried when answering CHEAKIN_READ (0x32). */
+#define PM_CMD_CHEAKIN_REPLY 0x0033u
 
 #define PM_CMD_CHEAKIN_MAGIC 0x5DFF09E4u
 #define PM_CMD_FORWARD_103_MS 100u

@@ -8,7 +8,18 @@
 #include "am_proto.h"
 #include "rm/core/endian.h"
 #include "rm/proto/frame.h"
+#include "rm/proto/protocol_constants.h"
 #include "rm/proto/router.h"
+
+/* Fixed header words of the reference LED-burst start/end frames: a u16 at
+ * offset 0 and a u32 at offset 8.  The golden code copies them verbatim; the
+ * original meaning is opaque, so they are keyed by their buffer offset. */
+#define AM_LED_FRAME_HDR_W0 0x0400u
+#define AM_LED_FRAME_HDR_W8 0x02000700u
+
+/* The reconstructed detector has no vendor classifier; the reference sends
+ * this "unclassified" result code on that branch (0800643e..08006468). */
+#define AM_ATTACK_CLASS_UNCLASSIFIED 0x33u
 
 static rm_err_t app_send_frame(am_app_t *app, uint16_t cmd,
                                const uint8_t *payload, size_t len,
@@ -31,12 +42,17 @@ static rm_err_t app_send_frame(am_app_t *app, uint16_t cmd,
     frame.robot.id = app->params.record.robot_id;
     frame.receiver.type = receiver_type;
     frame.receiver.id = receiver_id;
-    frame.sender.type = 0x02u;
+    frame.sender.type = RM_ADDR_TYPE_ARMOR;
     frame.sender.id = app->params.record.group;
     frame.cmd = cmd;
     struct am_retry *retry = NULL;
-    if (cmd == 0x002fu || (cmd == 0x1000u && app->commands.report_configured)) {
-        frame.flags = RM_FRAME_ACK_REQ | (cmd == 0x1000u ? 2u : 0u);
+    if (cmd == AM_CMD_STATS ||
+        (cmd == AM_CMD_ATTACK_REPORT && app->commands.report_configured)) {
+        /* The attack report body is XTEA-encrypted (flag bit 1); the stats
+         * request only asks for an ACK. */
+        frame.flags = RM_FRAME_ACK_REQ | (cmd == AM_CMD_ATTACK_REPORT
+                                              ? RM_FRAME_FLAG_XTEA
+                                              : 0u);
         for (size_t i = 0; i < 2u; ++i) {
             if (!app->retries[i].remaining) {
                 retry = &app->retries[i];
@@ -99,14 +115,15 @@ static rm_err_t app_send_response(void *user, uint16_t cmd,
     rm_frame_kind_t kind = RM_FRAME_KIND_A;
 
     /* These handlers share the original request-version reply routine. */
-    if ((cmd == 0x1010u) || (cmd == 0x1009u) || (cmd == 0x1013u) ||
-        (cmd == 0x0100u) || (cmd == 0x1017u) || (cmd == 0x1018u) || (cmd == 0x101Bu)) {
+    if ((cmd == AM_CMD_UID) || (cmd == AM_CMD_SCALED) || (cmd == AM_CMD_RAW) ||
+        (cmd == AM_CMD_FORWARD) || (cmd == AM_CMD_THRESHOLDS) ||
+        (cmd == AM_CMD_REPORT) || (cmd == AM_CMD_LED_REPORT)) {
         kind = app->commands.request_kind;
     }
-    if (cmd == 0x1012u) {
+    if (cmd == AM_CMD_ADC) {
         return app_send_frame(app, cmd, data, len, 1u, 0u, ++app->tx_seq, kind);
     }
-    if (cmd == 0x002fu) {
+    if (cmd == AM_CMD_STATS) {
         kind = RM_FRAME_KIND_B;
     }
     return app_send_frame(app, cmd, data, len,
@@ -216,20 +233,23 @@ static rm_err_t app_telemetry_tx(void *user, uint16_t cmd,
     if ((cmd == AM_CAN_ID_LED_FRAME_START) ||
         (cmd == AM_CAN_ID_LED_FRAME_DATA) ||
         (cmd == AM_CAN_ID_LED_FRAME_END)) {
-        receiver_type = 0x83u;
+        receiver_type = AM_RX_TYPE_LED_FRAME;
         receiver_id = 0u;
     } else if (cmd == AM_CAN_ID_ERROR_REPORT) {
-        receiver_type = 0x80u;
+        receiver_type = AM_RX_TYPE_ERROR_REPORT;
         receiver_id = 0u;
     } else if (cmd == AM_CAN_ID_LED_ERROR) {
         receiver_type = 1u;
         receiver_id = 0u;
     } else if (cmd == AM_CAN_ID_ERROR_LOG) {
-        receiver_type = 0x82u;
+        receiver_type = AM_RX_TYPE_ERROR_LOG;
         receiver_id = 0u;
     }
     return app_send_frame(app, cmd, data, len, receiver_type, receiver_id,
-                          ++app->tx_seq, receiver_type == 0x83u ? RM_FRAME_KIND_B : RM_FRAME_KIND_A);
+                          ++app->tx_seq,
+                          receiver_type == AM_RX_TYPE_LED_FRAME
+                              ? RM_FRAME_KIND_B
+                              : RM_FRAME_KIND_A);
 }
 
 static void app_report_dma(am_app_t *app, const uint16_t *samples, size_t count)
@@ -286,7 +306,7 @@ static bool app_selfsample_ok(am_app_t *app, const uint16_t *samples,
         (void)am_telemetry_report_startup(&app->telemetry, 1u);
         return true;
     }
-    if (app->adc_selfsample_tries != 0xFFu) {
+    if (app->adc_selfsample_tries != UINT8_MAX) {
         ++app->adc_selfsample_tries;
     }
     return false;
@@ -367,11 +387,11 @@ static void app_led_burst_step(am_app_t *app)
     part = (uint8_t)(app->led_burst_index % 6u);
     if ((part == 0u) || (part == 5u)) {
         memset(buf, 0, 12u);
-        rm_put_le16(&buf[0], 0x0400u);
+        rm_put_le16(&buf[0], AM_LED_FRAME_HDR_W0);
         buf[2] = ch;
         buf[3] = 0u;
         rm_put_le_f32(&buf[4], am_params_channel_scale(&app->params, ch));
-        rm_put_le32(&buf[8], 0x02000700u);
+        rm_put_le32(&buf[8], AM_LED_FRAME_HDR_W8);
         rc = am_telemetry_send_led_frame(
             &app->telemetry,
             (part == 0u) ? AM_CAN_ID_LED_FRAME_START
@@ -384,7 +404,7 @@ static void app_led_burst_step(am_app_t *app)
             am_attack_channel_state(&app->attack, ch);
         uint16_t baseline = (cs != NULL) ? cs->baseline : 0u;
 
-        memset(buf, 0, 0x103u);
+        memset(buf, 0, AM_LED_FRAME_DATA_SIZE);
         buf[0] = ch;
         rm_put_le16(&buf[1], (uint16_t)(off * 2u));
         for (i = 0u; (i < 128u) && ((off + i) < AM_ATTACK_SAMPLES); ++i) {
@@ -396,7 +416,7 @@ static void app_led_burst_step(am_app_t *app)
         }
         rc = am_telemetry_send_led_frame(&app->telemetry,
                                          AM_CAN_ID_LED_FRAME_DATA, buf,
-                                         0x103u);
+                                         AM_LED_FRAME_DATA_SIZE);
     }
     if (rc == RM_ERR_OVERFLOW) {
         return; /* transport full: retry this frame on the next poll */
@@ -422,12 +442,12 @@ static void app_attack_event(void *user, uint16_t can_id, const uint8_t *data,
             rm_put_le_f32(report, amplitude * 0.25f);
             /* The reconstructed detector supplies no vendor classifier result.
              * Use the reference unclassified branch (0800643e..08006468). */
-            report[8] = 0x33u;
+            report[8] = AM_ATTACK_CLASS_UNCLASSIFIED;
             report[9] = (app->commands.reinit_request >> 3) & 1u;
             report[10] = ++app->event_count;
-            (void)app_send_frame(app, 0x1000u, report, sizeof(report),
-                                 app->commands.report_receiver, 0u,
-                                 ++app->tx_seq, RM_FRAME_KIND_B);
+            (void)app_send_frame(app, AM_CMD_ATTACK_REPORT, report,
+                                 sizeof(report), app->commands.report_receiver,
+                                 0u, ++app->tx_seq, RM_FRAME_KIND_B);
         }
         app->led_burst_pending = true;
         app->led_burst_index = 0u;
@@ -509,7 +529,7 @@ void am_app_rebind_address(am_app_t *app)
         return;
     }
     table = am_proto_table(&table_count);
-    local.type = 0x02u;
+    local.type = RM_ADDR_TYPE_ARMOR;
     local.id = app->params.record.group;
     (void)am_app_reset_rx(app);
     (void)rm_proto_ctx_init(&app->proto, &rm_wire_am, &local, &app->pool,
@@ -611,7 +631,7 @@ rm_err_t am_app_start(am_app_t *app)
     (void)rm_proto_tx_init(&app->tx, &rm_wire_am, &app->pool,
                            app->active_transport);
 
-    local.type = 0x02u;
+    local.type = RM_ADDR_TYPE_ARMOR;
     local.id = app->params.record.group;
     rc = (rm_err_t)rm_proto_ctx_init(&app->proto, &rm_wire_am, &local,
                                      &app->pool, &app->rx,
@@ -730,7 +750,8 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
                 if ((app->hal == NULL) || (app->hal->can_send == NULL)) {
                     notify = RM_ERR_UNSUPPORTED;
                 } else {
-                    notify = app->hal->can_send(app->hal->ctx, 0x250u, &zero,
+                    notify = app->hal->can_send(app->hal->ctx,
+                                                AM_CAN_ID_CALIB_NOTIFY, &zero,
                                                 0u);
                 }
                 if (notify == RM_OK) {
@@ -741,8 +762,8 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
                 if ((app->hal == NULL) || (app->hal->can_send == NULL)) {
                     notify = RM_ERR_UNSUPPORTED;
                 } else {
-                    notify = app->hal->can_send(app->hal->ctx, 0x150u, &zero,
-                                                0u);
+                    notify = app->hal->can_send(app->hal->ctx,
+                                                AM_CAN_ID_ATTACK, &zero, 0u);
                 }
                 if (notify == RM_OK) {
                     app->addressing_notify_stage = 3u;
@@ -789,8 +810,10 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
     bool periodic = (uint32_t)(now_ms - app->heartbeat_last_ms) >= 500u;
     if (periodic) {
         uint8_t code = app_robot_type_led_code(app);
-        rm_err_t hb = app_send_frame(app, 0x1500u, &code, 1u, 1u, 0u,
-                                     ++app->tx_seq, RM_FRAME_KIND_A);
+        /* Reference taskinit loop: one-byte 0x1500 status every 500 ticks,
+         * addressed to the manager (PM_MC_ADDR = {1, 0} on the PM). */
+        rm_err_t hb = app_send_frame(app, AM_CMD_STATUS_HEARTBEAT, &code, 1u,
+                                     1u, 0u, ++app->tx_seq, RM_FRAME_KIND_A);
 
         /* Reference taskinit loop: one-byte 0x1500 status every 500 ticks.
          * A full fragment ring retries the same period instead of skipping
@@ -809,7 +832,7 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
      * ADC/attack block (four channel means at +6) while sampling is live. */
     if (app->adc_selfsample_done &&
         ((int32_t)(now_ms - app->report_1014_last_ms) >= 500)) {
-        uint8_t data[0x0E];
+        uint8_t data[AM_CMD_ADC_MEANS_LEN];
         uint8_t ch;
         rm_err_t send_rc;
 
@@ -817,8 +840,8 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
         for (ch = 0u; ch < AM_ATTACK_CHANNELS; ++ch) {
             rm_put_le16(&data[6u + (2u * ch)], app->adc_means[ch]);
         }
-        send_rc = app_send_frame(app, 0x1014u, data, sizeof(data), 1u, 0u,
-                                 ++app->tx_seq, RM_FRAME_KIND_B);
+        send_rc = app_send_frame(app, AM_CMD_ADC_MEANS, data, sizeof(data), 1u,
+                                 0u, ++app->tx_seq, RM_FRAME_KIND_B);
         if (send_rc != RM_ERR_OVERFLOW) {
             app->report_1014_last_ms = now_ms;
         }
@@ -826,7 +849,7 @@ rm_err_t am_app_poll(am_app_t *app, uint32_t now_ms)
     /* 0x1019: empty one-second status report. */
     if (periodic && !app->commands.threshold_received &&
         (uint32_t)(now_ms - app->report_1019_last_ms) > 1000u) {
-        rm_err_t send_rc = app_send_frame(app, 0x1019u, NULL, 0u, 1u, 0u,
+        rm_err_t send_rc = app_send_frame(app, AM_CMD_STATUS, NULL, 0u, 1u, 0u,
                                           ++app->tx_seq, RM_FRAME_KIND_B);
 
         if (send_rc != RM_ERR_OVERFLOW) {

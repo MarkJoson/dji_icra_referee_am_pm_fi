@@ -42,6 +42,55 @@ extern "C" {
 
 #define AM_CMD_COUNT 31u
 
+/*
+ * Wire command IDs (named per the dispatch-table handler semantics; see
+ * am_commands.c).  The sent-only ids below are produced by the board app
+ * and never dispatched.
+ */
+#define AM_CMD_SET_ID 0x0004u
+#define AM_CMD_SET_CONFIG 0x0005u
+#define AM_CMD_SET_CONFIG_LIVE 0x0006u
+#define AM_CMD_LED 0x002Bu
+#define AM_CMD_GROUP 0x002Eu
+#define AM_CMD_STATS 0x002Fu
+#define AM_CMD_SAVE_ATTACK 0x0031u
+#define AM_CMD_REPORT_ATTACK 0x0032u
+#define AM_CMD_DEVICE_INFO 0x0080u
+#define AM_CMD_STATUS_81 0x0081u
+#define AM_CMD_STATUS_85 0x0085u
+#define AM_CMD_FORWARD 0x0100u
+#define AM_CMD_SET_GROUP 0x1005u
+#define AM_CMD_PEAK 0x1007u
+#define AM_CMD_SCALED 0x1009u
+#define AM_CMD_RESTART 0x100Au
+#define AM_CMD_REINIT 0x100Eu
+#define AM_CMD_UID 0x1010u
+#define AM_CMD_MATCH_UID 0x1011u
+#define AM_CMD_ADC 0x1012u
+#define AM_CMD_RAW 0x1013u
+#define AM_CMD_SEND 0x1015u
+#define AM_CMD_CLEAR 0x1016u
+#define AM_CMD_THRESHOLDS 0x1017u
+#define AM_CMD_REPORT 0x1018u
+#define AM_CMD_LED_CONFIG 0x101Au
+#define AM_CMD_LED_REPORT 0x101Bu
+#define AM_CMD_FORWARD_1100 0x1100u
+#define AM_CMD_MAILBOX 0x1103u
+#define AM_CMD_SET_ADDR 0x1500u /* payload is an address assign  */
+#define AM_CMD_REINIT_1506 0x1506u
+
+/* Sent-only (produced by the board app, never dispatched): */
+#define AM_CMD_ATTACK_REPORT 0x1000u /* attack event report           */
+#define AM_CMD_ADC_MEANS 0x1014u     /* 14-byte ADC means report      */
+#define AM_CMD_STATUS 0x1019u        /* empty 1 s status heartbeat    */
+/* 0x1500 is bidirectional: received as an address assign (AM_CMD_SET_ADDR),
+ * sent as a one-byte LED/state code every 500 ticks. */
+#define AM_CMD_STATUS_HEARTBEAT 0x1500u
+/* Reply id carried when answering REPORT_ATTACK (0x32) with the params. */
+#define AM_CMD_ATTACK_PARAMS_REPLY 0x0033u
+
+#define AM_CMD_ADC_MEANS_LEN 14u /* payload of AM_CMD_ADC_MEANS */
+
 #define AM_PROTO_ERR_NONE 0x00u
 #define AM_PROTO_ERR_NOMEM 0x0Fu
 #define AM_PROTO_ERR_FRAME_LEN 0x10u
