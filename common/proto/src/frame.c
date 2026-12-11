@@ -8,6 +8,7 @@
 #include "rm/core/endian.h"
 #include "rm/crypto/crc.h"
 #include "rm/crypto/xtea.h"
+#include "rm/proto/protocol_constants.h"
 
 const uint8_t rm_proto_xtea_key[16] = {
     0x2Bu, 0x7Eu, 0x15u, 0x16u, 0x28u, 0xAEu, 0xD2u, 0xA6u,
@@ -44,11 +45,11 @@ static rm_proto_err_t locate_header(const uint8_t *buf, size_t avail,
     if (avail == 0u) {
         return RM_PROTO_ERR_SHORT;
     }
-    if (buf[0] == 0x5Au) {
+    if (buf[0] == RM_PROTO_SOF) {
         *start = 0u;
         return RM_PROTO_OK;
     }
-    if ((avail >= 2u) && (buf[1] == 0x5Au)) {
+    if ((avail >= 2u) && (buf[1] == RM_PROTO_SOF)) {
         *start = 1u;
         return RM_PROTO_OK;
     }
@@ -67,8 +68,8 @@ static rm_proto_err_t read_length(const rm_wire_profile_t *p,
         return RM_PROTO_ERR_SHORT;
     }
     word = rm_get_le16(&buf[start + len_off]);
-    *payload_len = (uint16_t)(word & 0x0FFFu);
-    *len_flags = (uint16_t)(word >> 12);
+    *payload_len = (uint16_t)(word & RM_LEN_WORD_LENGTH_MASK);
+    *len_flags = (uint16_t)(word >> RM_LEN_WORD_FLAGS_SHIFT);
     if (*payload_len > p->max_frame_len) {
         return RM_PROTO_ERR_TOO_LARGE;
     }
@@ -96,7 +97,7 @@ static void pack_b_header(const rm_wire_profile_t *profile, uint8_t *out,
                           const rm_addr_t *receiver, const rm_addr_t *sender,
                           uint16_t seq, uint8_t flags, uint16_t cmd)
 {
-    out[0] = 0x5Au;
+    out[0] = RM_PROTO_SOF;
     rm_put_le16(&out[profile->b_len_off], len_word);
     put_addr(out, profile->b_robot_off, robot);
     put_addr(out, profile->b_receiver_off, receiver);
@@ -110,7 +111,8 @@ size_t rm_frame_pack_ack(const rm_wire_profile_t *profile,
                          const rm_frame_t *request, rm_addr_t robot,
                          rm_addr_t sender, uint8_t out[RM_FRAME_ACK_WIRE_LEN])
 {
-    pack_b_header(profile, out, 0x1000u | RM_FRAME_ACK_PAYLOAD_LEN, &robot,
+    pack_b_header(profile, out, RM_LEN_WORD_TYPE_B | RM_FRAME_ACK_PAYLOAD_LEN,
+                  &robot,
                   &request->sender, &sender, request->seq, RM_FRAME_ACK_RESP,
                   request->wire_cmd);
     rm_put_le16(&out[profile->b_payload_off], request->seq);
@@ -169,14 +171,18 @@ static rm_proto_err_t unpack_common(const rm_wire_profile_t *profile,
         return RM_PROTO_ERR_CRC16;
     }
     if ((kind == RM_FRAME_KIND_B) &&
-        ((f[profile->b_flags_off] & 0x07u) == 0x02u) && !s_crypto_enabled) {
+        ((f[profile->b_flags_off] & RM_FRAME_B_MODE_MASK) ==
+         RM_FRAME_B_MODE_XTEA_CBC) &&
+        !s_crypto_enabled) {
         /* Vendor crypto-disabled path: no decryption, signal 0x19. */
         return RM_PROTO_ERR_CRYPTO;
     }
     if (kind == RM_FRAME_KIND_B) {
-        uint8_t wire_mode = (uint8_t)(f[profile->b_flags_off] & 0x07u);
+        uint8_t wire_mode =
+            (uint8_t)(f[profile->b_flags_off] & RM_FRAME_B_MODE_MASK);
 
-        if ((wire_mode != 0u) && (wire_mode != 0x02u)) {
+        if ((wire_mode != RM_FRAME_B_MODE_PLAINTEXT) &&
+            (wire_mode != RM_FRAME_B_MODE_XTEA_CBC)) {
             /* Validate and unpack must classify an unknown mode identically. */
             return s_crypto_enabled ? RM_PROTO_ERR_CRYPTO_MODE
                                     : RM_PROTO_ERR_CRYPTO;
@@ -212,7 +218,7 @@ static rm_proto_err_t unpack_common(const rm_wire_profile_t *profile,
             frame->flags = flags;
             frame->wire_cmd = rm_get_le16(&f[profile->b_cmd_off]);
 
-            if ((flags & 0x07u) == 0x02u) {
+            if ((flags & RM_FRAME_B_MODE_MASK) == RM_FRAME_B_MODE_XTEA_CBC) {
                 uint8_t tmp[RM_PROTO_MAX_PAYLOAD + 8u];
                 size_t extra;
                 size_t span;
@@ -271,8 +277,10 @@ static rm_proto_err_t pack_common(const rm_wire_profile_t *profile,
     /* With crypto disabled the vendor falls back to a plaintext frame and
      * reports 0x19 for every non-zero mode, including unknown modes.  Only
      * the crypto-enabled path rejects an unknown mode with 0x0D. */
-    if ((kind == RM_FRAME_KIND_B) && ((frame->flags & 0x07u) != 0u) &&
-        ((frame->flags & 0x07u) != 0x02u) && s_crypto_enabled) {
+    if ((kind == RM_FRAME_KIND_B) &&
+        ((frame->flags & RM_FRAME_B_MODE_MASK) != RM_FRAME_B_MODE_PLAINTEXT) &&
+        ((frame->flags & RM_FRAME_B_MODE_MASK) != RM_FRAME_B_MODE_XTEA_CBC) &&
+        s_crypto_enabled) {
         return RM_PROTO_ERR_CRYPTO_MODE;
     }
 
@@ -288,10 +296,10 @@ static rm_proto_err_t pack_common(const rm_wire_profile_t *profile,
         return RM_PROTO_ERR_TOO_LARGE;
     }
 
-    buf[0] = 0x5Au;
+    buf[0] = RM_PROTO_SOF;
     if (kind == RM_FRAME_KIND_A) {
         /* Vendor A packer clears the high nibble: 0x5A frames are type 0. */
-        word = (uint16_t)(frame->payload_len & 0x0FFFu);
+        word = (uint16_t)(frame->payload_len & RM_LEN_WORD_LENGTH_MASK);
         rm_put_le16(&buf[a_field(profile, profile->a_len_off)], word);
         rm_put_le16(&buf[a_field(profile, profile->a_seq_off)], frame->seq);
         put_addr(buf, a_field(profile, profile->a_robot_off), &frame->robot);
@@ -303,13 +311,15 @@ static rm_proto_err_t pack_common(const rm_wire_profile_t *profile,
         memcpy(&buf[payload_off], frame->payload, (size_t)frame->payload_len);
     } else {
         /* Vendor B packer copies the message type into the high nibble. */
-        word = (uint16_t)(((uint16_t)(frame->len_flags & 0x000Fu) << 12) |
-                          (frame->payload_len & 0x0FFFu));
+        word = (uint16_t)(((uint16_t)(frame->len_flags & RM_LEN_WORD_FLAGS_MASK)
+                           << RM_LEN_WORD_FLAGS_SHIFT) |
+                          (frame->payload_len & RM_LEN_WORD_LENGTH_MASK));
         pack_b_header(profile, buf, word, &frame->robot, &frame->receiver,
                       &frame->sender, frame->seq, frame->flags, frame->cmd);
         memcpy(&buf[payload_off], frame->payload, (size_t)frame->payload_len);
 
-        if ((frame->flags & 0x07u) == 0x02u) {
+        if ((frame->flags & RM_FRAME_B_MODE_MASK) ==
+            RM_FRAME_B_MODE_XTEA_CBC) {
             size_t extra;
             size_t span;
 
@@ -330,13 +340,14 @@ static rm_proto_err_t pack_common(const rm_wire_profile_t *profile,
                 /* Vendor crypto-disabled path: keep plaintext, clear the
                  * low 3 flag bits on the wire, report 0x19. */
                 buf[profile->b_flags_off] =
-                    (uint8_t)(buf[profile->b_flags_off] & 0xF8u);
+                    (uint8_t)(buf[profile->b_flags_off] & RM_FRAME_B_FLAGS_MASK);
                 result = RM_PROTO_ERR_CRYPTO;
             }
-        } else if ((frame->flags & 0x07u) != 0u) {
+        } else if ((frame->flags & RM_FRAME_B_MODE_MASK) !=
+                   RM_FRAME_B_MODE_PLAINTEXT) {
             /* Unknown mode with crypto disabled: send the plaintext fallback. */
             buf[profile->b_flags_off] =
-                (uint8_t)(buf[profile->b_flags_off] & 0xF8u);
+                (uint8_t)(buf[profile->b_flags_off] & RM_FRAME_B_FLAGS_MASK);
             result = RM_PROTO_ERR_CRYPTO;
         }
     }
@@ -416,10 +427,10 @@ rm_proto_err_t rm_frame_parse(const rm_wire_profile_t *profile,
         return RM_PROTO_ERR_SHORT;
     }
     word = rm_get_le16(&buf[start + len_off]);
-    if ((word & 0x0FFFu) > profile->max_frame_len) {
+    if ((word & RM_LEN_WORD_LENGTH_MASK) > profile->max_frame_len) {
         return RM_PROTO_ERR_TOO_LARGE;
     }
-    flags = (uint16_t)(word >> 12);
+    flags = (uint16_t)(word >> RM_LEN_WORD_FLAGS_SHIFT);
 
     if (flags == 0u) {
         rc = rm_frame_unpack_a(profile, buf, avail, frame, consumed);

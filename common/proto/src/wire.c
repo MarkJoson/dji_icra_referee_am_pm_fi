@@ -1,5 +1,7 @@
 #include "rm/proto/wire.h"
 
+#include "rm/proto/protocol_constants.h"
+
 /*
  * Field offsets recovered from the vendor images:
  *   AM A-frame pack 08008580, AM B-frame pack 0800861a,
@@ -29,7 +31,7 @@ const rm_wire_profile_t rm_wire_am = {
     .b_cmd_off = 13u,
     .b_payload_off = 15u,
 
-    .max_frame_len = 0x200u,
+    .max_frame_len = RM_MAX_FRAME_SIZE,
     .a5_ext = false,
     .a5_crc8_init = 0u,
     .a5_crc16_init = 0u,
@@ -57,7 +59,7 @@ const rm_wire_profile_t rm_wire_fi = {
     .b_cmd_off = 13u,
     .b_payload_off = 15u,
 
-    .max_frame_len = 0x200u,
+    .max_frame_len = RM_MAX_FRAME_SIZE,
     .a5_ext = false,
     .a5_crc8_init = 0u,
     .a5_crc16_init = 0u,
@@ -85,7 +87,7 @@ const rm_wire_profile_t rm_wire_pm = {
     .b_cmd_off = 13u,
     .b_payload_off = 15u,
 
-    .max_frame_len = 0x200u,
+    .max_frame_len = RM_MAX_FRAME_SIZE,
     .a5_ext = true,
     .a5_crc8_init = 0x00FFu,
     .a5_crc16_init = 0xFFFFu,

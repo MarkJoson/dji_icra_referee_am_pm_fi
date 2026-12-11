@@ -6,6 +6,7 @@
 
 #include "rm/core/endian.h"
 #include "rm/crypto/crc.h"
+#include "rm/proto/protocol_constants.h"
 
 static size_t a_payload_off(const rm_wire_profile_t *p)
 {
@@ -46,7 +47,7 @@ static void rx_process(rm_proto_rx_t *rx)
             return;
         }
         i = 0u;
-        while ((i < rx->len) && (rx->buf[i] != 0x5Au)) {
+        while ((i < rx->len) && (rx->buf[i] != RM_PROTO_SOF)) {
             ++i;
         }
         if (i > 0u) {
@@ -58,8 +59,8 @@ static void rx_process(rm_proto_rx_t *rx)
         }
 
         word = rm_get_le16(&rx->buf[1]);
-        payload_len = (uint16_t)(word & 0x0FFFu);
-        nibble = (uint16_t)(word >> 12);
+        payload_len = (uint16_t)(word & RM_LEN_WORD_LENGTH_MASK);
+        nibble = (uint16_t)(word >> RM_LEN_WORD_FLAGS_SHIFT);
         if (payload_len > rx->profile->max_frame_len) {
             ++rx->errors;
             ++rx->dropped;

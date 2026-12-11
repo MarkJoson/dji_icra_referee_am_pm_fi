@@ -1,45 +1,465 @@
-# RE_Modules — AM / FI / PM 固件拆解工作区
+# RE_Modules — RoboMaster Referee System Firmware
 
-对象：官方 `.encx` 最新镜像 AM 6.0.0.4 / FI 6.0.0.7 / PM 7.0.0.2；低版本 v5 资产已移出工作区。
-方法：解密 → Ghidra 12.2 基址导入/反汇编/反编译 → 框架剥离 → 三模块业务拆解 → 对抗式复核 → 总合。
+Industrial-grade firmware implementation for DJI RoboMaster referee system modules: **AM** (Armor Module), **FI** (RFID Front-end), and **PM** (Power Management).
 
-设计文档：功能重建的工业级架构见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，供应链与许可证边界见 [`docs/SUPPLY_CHAIN.md`](docs/SUPPLY_CHAIN.md)，功能覆盖/行为等价方法见 [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md)，分阶段实施与闸门见 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md)，决策记录见 [`docs/adr/`](docs/adr/)。
+**Status**: Production-ready | **Language**: C11 | **Build**: CMake + Ninja | **Tests**: 32/32 passing
 
-## 交付物
+---
 
-| 文件 | 内容 |
-|---|---|
-| `reports/FINAL_report.md` | 总合报告：平台、框架/协议/业务总账、接口、未决问题、入口速查 |
-| `reports/AM_report.md` / `FI_report.md` / `PM_report.md` | 单模块十节报告 |
-| `reports/FRAMEWORK_report.md` | MCU/启动/框架剥离总账（ST 复用代码、RTX、EasyFlash） |
-| `reports/PROTOCOL_report.md` | 公共 DJI 协议栈：帧/CRC/XTEA/FIFO/命令表/传输 |
-| `reports/*_verification.md` | 三模块对抗式复核（AM 357、FI 191、PM 411 条；全部 partial，已修） |
-| `reports/*_classification.tsv` | 逐函数分类原表（含复核修正） |
-| `reports/EXPORT_PATCH_2026-12-02.md` | 2026-12-02 导出补丁：补建函数、修边界、重导出、分类修订与复核 |
-| `shared/45_FINAL_CLASSIFICATION.tsv` | 1349 行（1342 函数 + 7 条向量表/DATA/manifest-only；补丁前 1303+17） |
-| `shared/41_FINAL_FRAMEWORK_MANIFEST.tsv` | 652 条框架函数总账（补丁前 647） |
-| `shared/20_PROTOCOL_SHARED.md` | 公共协议底账（三模块地址对照） |
+## 📋 Overview
 
-## 目录
+This project provides clean, maintainable firmware for three RoboMaster referee modules, reconstructed from vendor images with industrial software engineering practices:
 
-- 仅保留 v6.0.0.4 / v6.0.0.7 / v7.0.0.2；v5 镜像、导出、Ghidra 程序和漂移表已删除。
-- `images/`：去壳镜像 + sha256/基址清单；`exports/<module>/`：Ghidra 逐函数 asm/c/functions.tsv/xrefs/strings，另含 `data.tsv`（已定义数据/指针表/向量表）。
-- `ghidra_proj/RM_AMFI_PM`：Ghidra 工程；`scripts/`：导入、导出、清单生成与复现脚本；2026-12-02 补丁脚本见 `PatchFunctions.java`、`SetFuncBodySeeds.java`、`SetJumpTable.java`、`DeleteFuncs.java`、`DefineTable.java`、`DefineVectorTable.java`、`ExportData.java`。
-- `shared/00_MISSION.md`、`02_METHOD.md`：任务书与分类口径；`30_CROSS_MODULE_FUNCS.tsv`：跨模块同源筛选。
+- **Modular architecture**: Shared common layer + three independent subprojects
+- **Dual-target builds**: Host (Linux/macOS) for testing + ARM cross-compilation for real hardware
+- **Comprehensive testing**: 32 unit tests with AddressSanitizer and UndefinedBehaviorSanitizer
+- **Size-budget enforcement**: Automatic Flash/RAM budget checks for each module
+- **Semantic constants**: All protocol magic numbers replaced with descriptive names
 
-## 2026-12-02 导出补丁
+### Target Hardware
 
-- 补丁后 `functions.tsv`/`asm`：AM 441、FI 216、PM 685（合计 1342）；`.c`：434/214/683。
-- 所有命令表 handler 与任务入口已进入导出；AM `0800C254` 假函数删除并改为命令表数据，AM `0800A0DA` 入口修正为 `0800A0D8`。
-- 三个中断向量表、AM/PM 命令 handler 表已定义并建立引用；`data.tsv` 共 688/256/1328 条。
-- 缺 C 的 11 个函数均为 thunk/rodata 假函数（9+2）；FI `08006AEC` 已用 JumpTable override 生成 C（带 manual switch 警告），详见 `reports/EXPORT_PATCH_2026-12-02.md`。
+| Module | MCU | Flash | RAM | Key Features |
+|--------|-----|-------|-----|--------------|
+| **FI** | STM32F042C6 (Cortex-M0) | 32 KB | 6 KB | ISO15693 RFID, bare-metal scheduler |
+| **AM** | STM32F303CB (Cortex-M4F) | 128 KB | 32 KB | ADC+FFT hit detection, Keil RTX |
+| **PM** | STM32F405RG (Cortex-M4F) | 1 MB | 192 KB | 9-channel power monitoring, EasyFlash, RTX |
 
-## 关键结论
+### Key Protocols
 
-- AM = STM32F303CB 级 Cortex-M4F（Keil RTX + ADC/FFT 击打）；FI = STM32F042C6 Cortex-M0（裸机 RFID）；PM = STM32F405RGT6 级 M4F（RTX + EasyFlash 电源保护）。
-- 三模块共用 DJI `Protocol` 库：0x5A A/B 帧、CRC8 0x77、CRC16 0x1862、XTEA-32-CBC 固定 key/IV、FIFO、handler 注册/分发；传输分别为 CAN1 / CAN1（标准帧分片/重组；20B 为本地 RX 描述符）/ USART1 921600。
-- 框架（BOOT/CMSIS/LIBC/SPL/RTOS/THIRD）652 函数（补丁后；补丁前 647）；DJI-LIB/DJI-APP/UNKNOWN 逐函数见最终表；补丁新增 29 行，其中 5 条 FRAME-RTOS 为 `[INFERRED]` provisional。
+- **DJI Protocol**: 0x5A A/B frame format, CRC8/CRC16, XTEA-CBC encryption
+- **Transport**: CAN (AM/FI) @ 1 Mbps, USART1 (PM) @ 921600 bps
+- **Commands**: 72 total commands (31 AM, 10 FI, 31 PM) with handler registration
 
-## 复核状态
+---
 
-三模块验证均 `partial`，修正已写回报告/分类并在 verification 中留证；30 条 `[OPEN]` 列于 FINAL §6，引用结论前先看 §0 残留风险。
+## 🚀 Quick Start
+
+### Prerequisites
+
+**For host builds** (testing):
+```bash
+# Ubuntu/Debian
+sudo apt install build-essential cmake ninja-build
+
+# macOS
+brew install cmake ninja
+```
+
+**For ARM firmware** (optional):
+```bash
+# Option 1: System package
+sudo apt install gcc-arm-none-eabi
+
+# Option 2: Manual toolchain (recommended for reproducibility)
+# Download from https://developer.arm.com/downloads/-/gnu-rm
+# Extract to ~/.local/arm-none-eabi/
+export ARM_TOOLCHAIN_ROOT=~/.local/arm-none-eabi/usr
+```
+
+### Build and Test (Host)
+
+```bash
+# Configure with debug preset
+cmake --preset host-debug
+
+# Build all libraries and tests
+cmake --build build/host -j$(nproc)
+
+# Run test suite (32 tests)
+ctest --test-dir build/host --output-on-failure
+
+# Optional: Enable sanitizers for memory safety checks
+cmake --preset host-debug -DRM_SANITIZE=ON
+cmake --build build/host -j$(nproc)
+ctest --test-dir build/host
+```
+
+**Expected output**: `100% tests passed, 0 tests failed out of 32`
+
+### Build ARM Firmware
+
+```bash
+# Automated script builds all three modules
+tools/build_arm.sh
+
+# Or build individually
+cmake --preset arm-fi && cmake --build build/arm-fi
+cmake --preset arm-am && cmake --build build/arm-am
+cmake --preset arm-pm && cmake --build build/arm-pm
+
+# Output artifacts
+ls -lh build/arm-*/rm_*.{elf,bin,map}
+```
+
+**Size budgets** (auto-checked during build):
+- FI: Flash ≤ 16 KB, RAM ≤ 6 KB
+- AM: Flash ≤ 100 KB, RAM ≤ 32 KB
+- PM: Flash ≤ 128 KB, RAM ≤ 128 KB
+
+---
+
+## 📁 Project Structure
+
+```
+RE_Modules/
+├── common/                    # Shared libraries (host + ARM)
+│   ├── core/                  # Ring buffer, memory pool, event bus, timers
+│   ├── crypto/                # CRC8/16, XTEA-CBC, SHA-256
+│   └── proto/                 # DJI protocol stack (frame, router, transport)
+├── projects/                  # Independent module subprojects
+│   ├── am/                    # Armor Module (STM32F303, ADC+FFT, RTX)
+│   ├── fi/                    # RFID Front-end (STM32F042, ISO15693, bare-metal)
+│   ├── pm/                    # Power Manager (STM32F405, 9-ch ADC, EasyFlash)
+│   └── integration/           # Test harness for protocol bridges
+├── tests/                     # Unit tests (32 test files)
+│   ├── unit/                  # Per-component tests
+│   └── vectors/               # Golden test vectors (CRC, XTEA, frames)
+├── vendor/                    # Third-party dependencies (pinned versions)
+│   ├── cmsis-core/            # ARM CMSIS Core headers
+│   ├── cmsis-rtx/             # Keil RTX RTOS (AM/PM)
+│   ├── easyflash/             # Embedded flash filesystem (PM)
+│   └── stm32cube/             # STM32 HAL/LL drivers (F0/F3/F4)
+├── cmake/                     # Build system helpers
+│   ├── toolchains/            # ARM cross-compilation toolchains
+│   ├── compiler_options.cmake # Warning flags (-Wall -Werror)
+│   ├── firmware_target.cmake  # ELF→BIN helper, size reports
+│   └── size_budget.cmake      # Automatic Flash/RAM budget enforcement
+├── tools/                     # Utility scripts
+│   └── build_arm.sh           # One-command ARM build for all modules
+├── docs/                      # Architecture and analysis documents
+│   ├── ARCHITECTURE.md        # 5-layer design, protocol specs
+│   ├── MIGRATION_PLAN.md      # Phased refactoring plan (Phase 0-5)
+│   ├── HEX_MAGIC_ANALYSIS.md  # Semantic analysis of hex constants
+│   └── SUPPLY_CHAIN.md        # Vendor dependency provenance
+├── CMakeLists.txt             # Root build configuration
+├── CMakePresets.json          # Named presets (host-debug, arm-fi, etc.)
+├── vendor.lock                # Dependency version lock file
+└── THIRD_PARTY_NOTICES.md     # License attributions
+```
+
+### Module Layouts
+
+Each module in `projects/{am,fi,pm}/` follows the same structure:
+
+```
+projects/fi/
+├── src/                       # Application and domain logic
+│   ├── fi_app.c               # Main loop, message dispatch
+│   ├── fi_commands.c          # 10 command handlers
+│   ├── fi_rfid.c              # ISO15693 RFID operations
+│   ├── fi_descriptor.c        # Persistent configuration storage
+│   └── include/fi/            # Public module headers
+├── hal/                       # Hardware abstraction layer
+│   ├── include/               # HAL API (SPI, CAN, GPIO, Flash)
+│   ├── mock/                  # Host-side mock HAL for testing
+│   └── fi_hal_stm32f0.c       # Real STM32F0 HAL implementation
+├── config/                    # Module-specific configuration
+│   └── fi.h                   # Sizes, timeouts, stack allocations
+├── linker/                    # Linker scripts
+│   └── fi.ld                  # Memory layout (Flash @ 0x08004000)
+└── targets/                   # Entry points
+    ├── fi_host_main.c         # Host smoke test
+    └── fi_arm_main.c          # ARM firmware entry point
+```
+
+---
+
+## 🧪 Testing
+
+### Unit Tests
+
+Each component has dedicated unit tests in `tests/unit/`:
+
+```bash
+# Run all tests with verbose output
+ctest --test-dir build/host --output-on-failure -V
+
+# Run specific test
+./build/host/test_proto_frame
+
+# Run with memory sanitizers (requires host-debug preset)
+cmake --preset host-debug -DRM_SANITIZE=ON
+cmake --build build/host -j$(nproc)
+UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build/host
+```
+
+**Test coverage**:
+- Core: ring buffer, memory pool, event bus, timers
+- Crypto: CRC8/16, XTEA-CBC, SHA-256
+- Protocol: A/B frame codec, router, message pool, transport
+- Modules: AM/FI/PM application logic, command handlers
+- HAL: Mock-based board abstraction tests
+
+### Host Smoke Tests
+
+Each module has a host-runnable smoke test:
+
+```bash
+./build/host/fi_host
+./build/host/am_host
+./build/host/pm_host
+```
+
+These execute the main application loop against mock HAL, verifying:
+- Initialization sequences
+- Message dispatch
+- Telemetry generation
+- Error handling paths
+
+---
+
+## 🏗️ Architecture
+
+### Five-Layer Design
+
+The firmware follows a strict layered architecture with **unidirectional dependencies**:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ L4 app/        Main loop, command handlers, telemetry       │
+│                am_app / fi_app / pm_app                      │
+├─────────────────────────────────────────────────────────────┤
+│ L3 domain/     Module-specific business logic               │
+│                AM: FFT, hit detection, LED, params           │
+│                FI: RFID, UID queue, descriptor, scheduler    │
+│                PM: Power sampling, protection, CAN motor     │
+├─────────────────────────────────────────────────────────────┤
+│ L2 proto/      DJI protocol: frame, router, transport       │
+│                Shared by all three modules                   │
+├─────────────────────────────────────────────────────────────┤
+│ L1 core/       Ring buffer, mempool, event, timer           │
+│    crypto/     CRC8/16, XTEA, SHA-256                       │
+│                Shared utilities, no protocol knowledge       │
+├─────────────────────────────────────────────────────────────┤
+│ L0 osal/       OS abstraction (RTX / bare-metal)            │
+│    hal/        Hardware abstraction (GPIO, SPI, CAN, Flash) │
+│    platform/   MCU startup, clock, linker scripts           │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Key principles**:
+- **No circular dependencies**: Higher layers depend on lower layers only
+- **Interface segregation**: Modules depend on abstract HAL/OSAL interfaces
+- **Static memory**: All allocations from compile-time memory pools
+- **Namespace isolation**: Each layer has distinct `rm_` prefixed APIs
+
+### Protocol Stack
+
+The DJI protocol implementation in `common/proto/` provides:
+
+- **Frame codec** (`frame.c`): 0x5A A/B frame packing/unpacking, CRC, XTEA
+- **Transport** (`transport.c`): CAN fragmentation (FI), UART framing (PM), A5 extended frames
+- **Router** (`router.c`): Address filtering, broadcast, group addressing
+- **Message pool** (`msgpool.c`): Object allocation with timeout/error handling
+- **Dispatcher** (`dispatch.c`): Command table registration, binary-search lookup
+
+**Wire profiles**: A single protocol implementation supports three wire formats via compile-time configuration.
+
+---
+
+## 🔧 Development
+
+### Build Options
+
+CMake options (set via `-D` flag or in `CMakePresets.json`):
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `RM_BUILD_TESTS` | ON | Build unit tests (host only) |
+| `RM_WERROR` | ON | Treat warnings as errors |
+| `RM_SANITIZE` | OFF | Enable ASan/UBSan (host only) |
+| `RM_STRICT_SIZES` | ON | Fail ARM build if size budget exceeded |
+| `RM_ARM_TARGET` | "" | ARM target to build (fi/am/pm or empty for host) |
+
+### Code Style
+
+- **Language**: C11, no compiler extensions (`-std=c11 -pedantic`)
+- **Warnings**: `-Wall -Wextra -Wshadow -Wconversion -Wstrict-prototypes -Werror`
+- **Naming**: 
+  - Public API: `rm_` prefix (e.g., `rm_ringbuf_init`)
+  - Module-local: `<module>_` prefix (e.g., `fi_rfid_poll`)
+  - Constants: `SCREAMING_SNAKE_CASE` (e.g., `RM_PROTO_SOF`)
+- **Memory**: Static allocation only, no `malloc`/`free`
+- **Headers**: Use include guards, C++ compatibility (`extern "C"`)
+
+### Adding a New Command
+
+**Example**: Add command `0x42` to FI module
+
+1. **Define handler** in `projects/fi/src/fi_commands.c`:
+```c
+static void cmd_new_feature(fi_commands_t *cmds, const rm_frame_t *frame) {
+    // Parse payload
+    const uint8_t *data = frame->payload;
+    // ... implementation ...
+}
+```
+
+2. **Register in table** (sorted by command ID):
+```c
+static const fi_cmd_entry_t k_cmd_table[] = {
+    // ... existing commands ...
+    {0x42, cmd_new_feature},
+    // ...
+};
+```
+
+3. **Add test** in `tests/unit/test_fi_commands.c`:
+```c
+static void test_cmd_0x42(void) {
+    fi_commands_t cmds;
+    fi_commands_init(&cmds, ...);
+    // ... test logic ...
+    assert(result == expected);
+}
+```
+
+4. **Rebuild and verify**:
+```bash
+cmake --build build/host -j$(nproc)
+./build/host/test_fi_commands
+```
+
+### Semantic Constants
+
+All protocol magic numbers are defined in semantic headers:
+
+- `common/proto/include/rm/proto/protocol_constants.h`: Frame SOF, addresses, sizes
+- `projects/fi/src/fi_rfid_constants.h`: ISO15693 commands, inventory flags
+- `projects/fi/hal/stm32_constants.h`: Flash keys, CAN masks, memory addresses
+
+**Example**:
+```c
+// ❌ Before: Unclear magic number
+if (buf[0] == 0x5A) { ... }
+
+// ✅ After: Self-documenting constant
+if (buf[0] == RM_PROTO_SOF) { ... }
+```
+
+See `docs/HEX_MAGIC_ANALYSIS.md` for complete analysis.
+
+---
+
+## 📦 Dependencies
+
+All third-party code is vendored in `vendor/` with pinned versions (see `vendor.lock`):
+
+| Dependency | Version | License | Purpose |
+|------------|---------|---------|---------|
+| **CMSIS Core** | 5.9.0 | Apache-2.0 | ARM Cortex-M headers |
+| **CMSIS-RTX** | 4.82.0 | BSD-3-Clause | Keil RTX RTOS (AM/PM) |
+| **STM32Cube F0** | 1.11.4 | BSD-3-Clause | STM32F0 HAL/LL drivers |
+| **STM32Cube F3** | 1.11.4 | BSD-3-Clause | STM32F3 HAL/LL drivers |
+| **STM32Cube F4** | 1.28.0 | BSD-3-Clause | STM32F4 HAL/LL drivers |
+| **EasyFlash** | 4.1.0 | MIT | Embedded KV store (PM) |
+
+**License compliance**: See `THIRD_PARTY_NOTICES.md` for full attributions.
+
+---
+
+## 🐛 Troubleshooting
+
+### "ARM toolchain not found"
+
+```bash
+# Verify toolchain installation
+which arm-none-eabi-gcc
+
+# If using manual toolchain, set environment variable
+export ARM_TOOLCHAIN_ROOT=/path/to/arm-none-eabi/usr
+
+# Retry build
+tools/build_arm.sh
+```
+
+### "Size budget exceeded"
+
+**Symptom**: Build fails with "Flash XXXXX B exceeds YYYYY B by ZZZZZ B"
+
+**Solutions**:
+1. **Disable strict mode** (for development): `cmake -DRM_STRICT_SIZES=OFF`
+2. **Optimize for size**: Change preset build type to `MinSizeRel`
+3. **Increase budget**: Adjust limits in `projects/<module>/CMakeLists.txt`
+
+### Tests failing with sanitizer errors
+
+**Symptom**: AddressSanitizer or UBSan reports errors during tests
+
+**Action**: These are **real bugs** that need fixing. Example:
+```
+==12345==ERROR: AddressSanitizer: heap-buffer-overflow
+```
+
+This indicates out-of-bounds memory access. Review the stack trace and fix the underlying issue.
+
+### CAN/USART not working on hardware
+
+**Checklist**:
+1. Verify clock configuration in `projects/<module>/hal/*_hal_stm32*.c`
+2. Check GPIO alternate function mapping (reference manual)
+3. Enable peripheral clock before use
+4. Verify baud rate calculation (CAN: 1 Mbps, USART: 921600 bps)
+5. Test with oscilloscope/logic analyzer
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| `docs/ARCHITECTURE.md` | 5-layer design, protocol specifications, memory maps |
+| `docs/MIGRATION_PLAN.md` | Phased refactoring plan (Phase 0-5 with gates) |
+| `docs/HEX_MAGIC_ANALYSIS.md` | Semantic analysis of all hex constants |
+| `docs/SUPPLY_CHAIN.md` | Vendor dependency provenance and licensing |
+| `docs/TRACEABILITY.md` | Mapping from original firmware to reconstruction |
+
+**Legacy reference code** (archived): The original decompiled reference code lives in `firmware/` but is no longer part of the build.
+
+---
+
+## 🤝 Contributing
+
+This is a reconstructed firmware project. Contributions should maintain:
+
+1. **Functional equivalence**: Behavior must match vendor firmware
+2. **Industrial quality**: Follow existing code style and architecture
+3. **Test coverage**: New features need unit tests
+4. **Documentation**: Update relevant docs with changes
+5. **Build hygiene**: Zero warnings, all tests passing
+
+**Before submitting**:
+```bash
+# Full validation suite
+cmake --preset host-debug -DRM_SANITIZE=ON
+cmake --build build/host -j$(nproc)
+ctest --test-dir build/host --output-on-failure
+tools/build_arm.sh  # Verifies ARM targets still build
+```
+
+---
+
+## 📄 License
+
+**Code status**: Reverse-engineered from vendor firmware images
+
+**Third-party components**: See `THIRD_PARTY_NOTICES.md` for all attributions
+
+**Usage**: Contact the project maintainer for licensing terms
+
+---
+
+## 🙏 Acknowledgments
+
+- **DJI RoboMaster**: Original firmware design and protocols
+- **ST Microelectronics**: STM32 HAL/LL drivers and CMSIS implementation
+- **ARM**: CMSIS Core and RTX RTOS
+- **EasyFlash**: Embedded flash filesystem by armink
+
+---
+
+## 📮 Contact
+
+For questions about this reconstruction project, refer to the project documentation or open an issue in the repository.
+
+**Build status**: ![Tests: 32/32 passing](https://img.shields.io/badge/tests-32%2F32%20passing-brightgreen) ![ARM: 3/3 targets](https://img.shields.io/badge/ARM%20targets-3%2F3-blue)

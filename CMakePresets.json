@@ -33,6 +33,54 @@
         "RM_WERROR": "ON",
         "RM_SANITIZE": "OFF"
       }
+    },
+    {
+      "name": "arm-fi",
+      "displayName": "ARM FI (Cortex-M0)",
+      "description": "STM32F042C6 firmware image (rm_fi.elf/.bin/.map)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-fi",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m0.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "RM_ARM_TARGET": "fi",
+        "RM_BUILD_TESTS": "OFF",
+        "RM_SANITIZE": "OFF",
+        "RM_WERROR": "ON",
+        "RM_STRICT_SIZES": "ON"
+      }
+    },
+    {
+      "name": "arm-am",
+      "displayName": "ARM AM (Cortex-M4F)",
+      "description": "STM32F303CB firmware image (rm_am.elf/.bin/.map)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-am",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m4f.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "RM_ARM_TARGET": "am",
+        "RM_BUILD_TESTS": "OFF",
+        "RM_SANITIZE": "OFF",
+        "RM_WERROR": "ON",
+        "RM_STRICT_SIZES": "ON"
+      }
+    },
+    {
+      "name": "arm-pm",
+      "displayName": "ARM PM (Cortex-M4F)",
+      "description": "STM32F405RG firmware image (rm_pm.elf/.bin/.map)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-pm",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-cortex-m4f.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "RM_ARM_TARGET": "pm",
+        "RM_BUILD_TESTS": "OFF",
+        "RM_SANITIZE": "OFF",
+        "RM_WERROR": "ON",
+        "RM_STRICT_SIZES": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -43,6 +91,18 @@
     {
       "name": "host-release",
       "configurePreset": "host-release"
+    },
+    {
+      "name": "arm-fi",
+      "configurePreset": "arm-fi"
+    },
+    {
+      "name": "arm-am",
+      "configurePreset": "arm-am"
+    },
+    {
+      "name": "arm-pm",
+      "configurePreset": "arm-pm"
     }
   ],
   "testPresets": [
